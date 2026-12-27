@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>거꾸로 이력서</title>
+<meta name="claude:search" content="채용공고를 붙여넣으면 지원할 회사를 이력서 양식 한 장으로 정리해 주는 한국어 취업 준비 도구. 순위 변화, 자주 불리는 질문, 함께 언급된 회사, 읽을 글, 면접 소재를 보여주고 메모를 쓸 수 있다. 파란 바탕에 흰 종이 이력서 모양. 회사 분석, 기업 조사, 면접 준비.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="채용공고를 붙여넣으면 지원할 회사의 이력서를 대신 써 드려요. AI가 그 회사를 언제 추천하는지, 누구와 비교하는지, 면접에서 무엇을 말할지 한 장으로 확인하세요.">
+<meta property="og:title" content="거꾸로 이력서: 이번엔 회사가 이력서를 냅니다">
+<meta property="og:description" content="채용공고를 붙여넣으면 지원할 회사를 이력서 한 장으로 정리해 드려요.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Song+Myung&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>이번엔 회사가 이력서를 냅니다</h1>
+  <p>지원할 곳의 채용공고를 붙여넣으세요. AI 추천 데이터로 그 회사의 이력서와 면접 소재를 써 드려요.</p>
+</header>
+<main>
+  <form id="ask">
+    <label for="posting">채용공고</label>
+    <textarea id="posting" rows="6" placeholder="공고 내용을 그대로 붙여넣으세요"></textarea>
+    <p class="hint">공고 글은 이 브라우저에서만 읽고, 회사 이름만 조회에 써요.</p>
+    <div class="pair">
+      <div><label for="company">회사 이름이나 홈페이지 주소</label><input id="company" autocomplete="off" maxlength="100" placeholder="예: 토스, samsung.com"></div>
+      <div><label for="role">지원 직무</label><select id="role"></select></div>
+    </div>
+    <div id="names" class="chips" hidden></div>
+    <button id="go">이력서 받기</button>
+  </form>
+  <div id="status" role="status" aria-live="polite"></div>
+  <article id="paper" aria-label="회사 이력서"></article>
+</main>
+<footer>
+  <p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>
+  <p>AI 답변에 이름이 나온 횟수를 정리한 자료예요. 회사의 실적, 근무 환경, 채용 여부를 뜻하지 않아요.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
