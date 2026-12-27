@@ -11,10 +11,11 @@ export const entityUrl = (slug) => `${GENRANK}/e/${encodeURIComponent(slug)}`;
 export function josa(word, withFinal, withoutFinal) {
   const last = word.trim().replace(/[)\]"'’”]+$/, '').at(-1) ?? '';
   const code = last.charCodeAt(0) - 0xac00;
-  const final = code >= 0 && code < 11172 ? code % 28 !== 0 : /[lmnr013678]/i.test(last);
+  const final = code >= 0 && code < 11172 ? code % 28 !== 0 : !/\dcm$/i.test(word) && /[lmnr013678]/i.test(last);
   return word + (final ? withFinal : withoutFinal);
 }
 
+const short = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
 const sum = (list, f) => list.reduce((n, x) => n + (f(x) ?? 0), 0);
 
 function readQuestions(detail) {
@@ -174,7 +175,7 @@ export function talkingPoints(b, role = 'general') {
   if (moving) {
     const { c, t } = moving;
     out.push({
-      id: 'move', title: '면접관에게 되물을 질문', fact: `${c.name} 분야 AI 추천 순위가 ${t.from.rank}위에서 ${t.to.rank}위로 ${t.moved > 0 ? '올랐어요' : '내려갔어요'} (${t.from.week}~${t.to.week}).`, url: c.url,
+      id: 'move', title: '면접관에게 되물을 질문', fact: `${c.name} 분야 AI 추천 순위가 ${t.from.rank}위에서 ${t.to.rank}위로 ${t.moved > 0 ? '올랐어요' : '내려갔어요'} (${short(t.from.week)}~${short(t.to.week)}).`, url: c.url,
       say: `“최근 ${c.name} 분야에서 ${t.moved > 0 ? '더 힘을 준 부분이' : '달라진 경쟁 상황이'} 있었나요?”라고 물어볼 수 있어요. 순위가 바뀐 이유는 이 데이터만으로 알 수 없어요.`,
     });
   }

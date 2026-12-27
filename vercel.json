@@ -5,17 +5,22 @@
   "outputDirectory": "public",
   "functions": {
     "api/*.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "{data,public}/**"
     }
   },
   "rewrites": [
     {
-      "source": "/robots.txt",
-      "destination": "/api/robots"
+      "source": "/",
+      "destination": "/api/page?__path=/"
     },
     {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "source": "/:path*",
+      "destination": "/api/page?__path=/:path*"
     }
-  ]
+  ],
+  "regions": [
+    "icn1"
+  ],
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)public/data/jobs'"
 }

@@ -1,0 +1,22 @@
+name: GenRank 기록 갱신
+on:
+  schedule:
+    - cron: '20 15 * * 0' # 매주 월요일 00:20 KST, 새 측정 주가 나온 뒤
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/update-records.js
+      - run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add data/records.json
+          git diff --cached --quiet || (git commit -m "GenRank 기록 갱신" && git pull --rebase && git push)

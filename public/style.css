@@ -1,144 +1,189 @@
-:root{color-scheme:light dark;--bg:light-dark(#2443c4,#0d1741);--on:#fff;--paper:light-dark(#fff,#151a2b);--ink:light-dark(#14182a,#eceffa);--soft:light-dark(#555c74,#a9b1ca);--line:light-dark(#14182a,#717b9c);--cell:light-dark(#e9edfb,#222a44);--pen:light-dark(#2443c4,#93a9ff);--shade:light-dark(#1a3199,#080f2c);--stamp:light-dark(#cf2418,#ff7a6b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 노란 서류철 위에 놓인 흰 이력서. 줄은 먹색, 도장은 붉은색 하나만 쓴다. */
+:root{color-scheme:light dark;--desk:light-dark(#f6c90e,#1b1a12);--on:light-dark(#17160f,#f4efdc);--paper:light-dark(#fff,#26251c);--ink:light-dark(#17160f,#f4efdc);--soft:light-dark(#5d5a4b,#b9b39b);--line:light-dark(#17160f,#8f8a74);--hair:light-dark(#dcd9cb,#45422f);--cell:light-dark(#fff4bf,#3a3518);--stamp:light-dark(#c9231a,#ff7d6a);--on-stamp:light-dark(#fff,#17160f);--slow:.5s cubic-bezier(.4,0,.2,1)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
-/* 모든 색과 상태는 서서히 바뀐다 */
-:root{--slow:.55s cubic-bezier(.4,0,.2,1)}
-a,button,summary,input,select,textarea,.company,.bar i{transition:color var(--slow),background-color var(--slow),background-position var(--slow),border-color var(--slow),opacity var(--slow),box-shadow var(--slow),width .9s ease}
-p,li,h1,h2,h3,h4,.s,dd,blockquote,.row span{text-wrap:pretty}
-.s{display:block;text-wrap:balance}
-a,b{overflow-wrap:anywhere}
-.note{color:var(--soft);font-size:14px;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--desk);color:var(--on);font:17px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol,dl,dd,blockquote{margin:0}
+p,li,h1,h2,h3,dd,blockquote{text-wrap:pretty}
+.s{display:block;text-wrap:pretty}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note,small,.src{color:var(--soft);font-size:15px}
+small{font-weight:400}
+a,button,.btn,summary,input,textarea,.steps li::before{transition:color var(--slow),background-color var(--slow),background-position var(--slow),border-color var(--slow),opacity var(--slow),transform var(--slow)}
+a{color:inherit;text-decoration-color:var(--stamp);text-decoration-thickness:2px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{color:var(--stamp)}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+h1,.sheet-top h2,.group h3:not(.wide){font-family:"Song Myung","Nanum Myeongjo",serif;font-weight:400;line-height:1.2}
+time{white-space:nowrap}
 
-#cover{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(28px,6vh,64px);color:var(--on);text-align:center;overflow:hidden;
-  background:linear-gradient(180deg,var(--bg) 30%,var(--shade));
-  -webkit-mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;
-  transition:mask-position 1.5s cubic-bezier(.45,0,.2,1),-webkit-mask-position 1.5s cubic-bezier(.45,0,.2,1),visibility 0s 1.5s}
-#cover.gone{-webkit-mask-position:0 100%;mask-position:0 100%;visibility:hidden;pointer-events:none}
-#cover.gone #belt div{animation-play-state:paused}
-#cover:not(.gone)~#app{height:100dvh;overflow:hidden}
-.say{padding-inline:20px}
-h1{font-size:clamp(34px,8vw,68px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
-.say p{margin:0;font-size:17px;text-wrap:balance}
-#belt{width:100%;background:#fff;padding-block:clamp(20px,4vh,36px);box-shadow:0 14px 0 -4px var(--shade)}
-#belt div{display:flex;width:max-content;animation:belt 48s linear infinite}
-#belt span{display:flex;align-items:center;gap:12px;margin-inline-end:clamp(44px,8vw,96px);color:#14182a;font-weight:700;font-size:clamp(22px,3.4vw,32px);white-space:nowrap}
-#belt svg{height:clamp(44px,7vw,68px);width:auto;fill:currentColor}
-@keyframes belt{to{transform:translateX(-50%)}}
-#start,.main{background:linear-gradient(100deg,var(--stamp) 40%,#ff8a4c 75%) 0 0/250% 100%;border-color:transparent;color:#fff;font-size:18px}
-#start{min-width:200px;min-height:56px;border-color:#fff;background-image:linear-gradient(100deg,#fff 40%,#ffd9cf 60%,#ff8a7a);color:#1a3199}
-#start:hover,#start:focus-visible,.main:hover,.main:focus-visible{background-position:100% 0}
-
-header,main,footer{width:min(920px,100% - 32px);margin-inline:auto}
-header{color:var(--on);padding-block:clamp(28px,6vw,56px) 20px}
-h1,h2{font-family:"Song Myung","Nanum Myeongjo",serif;font-weight:400}
-header h2{font-size:clamp(30px,6.5vw,46px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
-header p{margin:0}header .s{text-wrap:pretty}
-button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:1px solid var(--pen);color:var(--pen);cursor:pointer;
-  background:linear-gradient(100deg,transparent 45%,var(--pen) 62%) 0 0/280% 100%}
-button:hover,.jobs button:focus-visible,button[aria-pressed=true],button[aria-selected=true]{background-position:100% 0;color:var(--paper)}
-button:disabled{opacity:.55;cursor:wait}
-:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-#index{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
-#index button,#status button{--pen:var(--on);--paper:var(--bg)}
-#index button{padding:6px 13px;min-width:44px}
-#companies{background:var(--paper);padding:clamp(14px,3vw,28px)}
-.group{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding-block:14px;border-bottom:1px solid var(--cell);animation:in .6s ease both}
-.group:last-child{border:0}
-.group h3{margin:0;font:28px/44px "Song Myung",serif;color:var(--pen)}
-.group div{display:flex;flex-wrap:wrap;gap:8px}
-.company{font-weight:500;color:var(--ink);border-color:color-mix(in srgb,var(--line) 35%,transparent)}
-.company small{color:var(--stamp);font-weight:700;margin-inline-start:6px;font-size:14px;transition:color var(--slow)}
-.company:hover small{color:inherit}
-details{margin-top:16px;background:var(--paper)}
-summary{padding:14px 18px;font-weight:700;cursor:pointer}
-form{padding:4px 18px 20px}
+/* 단추: 눌리면 먹색이 왼쪽에서 번져 온다 */
+button,.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;line-height:1.3;min-height:48px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:0;color:var(--ink);text-decoration:none;cursor:pointer;background:linear-gradient(100deg,transparent 45%,var(--ink) 62%) 0 0/280% 100%}
+button[aria-pressed=true],button[aria-selected=true]{background-position:100% 0;color:var(--paper)}
+.main:is(button,.btn){border-color:var(--stamp);color:var(--on-stamp);background:linear-gradient(100deg,var(--stamp) 45%,var(--ink) 62%) 0 0/280% 100%}
+@media(hover:hover){button:hover,.btn:hover,.main:is(button,.btn):hover{background-position:100% 0;color:var(--paper)}}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:0;padding:11px 13px;min-height:48px}
+textarea{resize:vertical;display:block;line-height:1.6}
+::placeholder{color:var(--soft);opacity:1}
 label{display:block;font-weight:700;margin:14px 0 6px}
-textarea,input{width:100%;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:46px}
-textarea{resize:vertical;display:block}
-.main{width:100%;margin-top:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#status{color:var(--on);padding-block:16px;min-height:56px;scroll-margin-top:16px}
-#status p{margin:0 0 10px}
-#status small{font-weight:400;font-size:14px;display:block}
-a{color:var(--pen);text-underline-offset:3px}a:hover{color:var(--stamp)}
-footer{color:var(--on);padding-block:28px 48px;font-size:14px}
-footer a{color:inherit}footer p{margin:0 0 8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+
+/* 표지 */
+#cover{display:grid;gap:clamp(20px,4vh,40px);justify-items:center;text-align:center;padding-block:clamp(28px,6vh,72px);background:var(--desk)}
+.js #cover{position:fixed;inset:0;z-index:5;align-content:center;overflow:hidden auto;-webkit-mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;transition:mask-position 1.5s cubic-bezier(.45,0,.2,1),-webkit-mask-position 1.5s cubic-bezier(.45,0,.2,1),visibility 0s 1.5s}
+.js #cover.gone{-webkit-mask-position:0 100%;mask-position:0 100%;visibility:hidden;pointer-events:none}
+#cover.gone #belt div{animation-play-state:paused}
+.js #cover:not(.gone)~#app{height:100dvh;overflow:hidden}
+.js #cover:not(.gone)~footer{display:none}
+.say{padding-inline:20px}
+.say h1{font-size:clamp(42px,11.5vw,92px);line-height:1.12;letter-spacing:-.01em;margin-bottom:16px}
+.say p{font-size:18px}.say .s{text-wrap:balance}
+#quick{display:flex;width:min(520px,100% - 40px)}
+#quick input{border-width:2px;border-inline-end:0;min-height:56px}#quick button{min-height:56px;white-space:nowrap}
+#belt{width:100%;overflow:hidden;background:#fff;border-block:2px solid #17160f;padding-block:clamp(14px,2.6vh,26px)}
+#belt div{display:flex;width:max-content;animation:belt 48s linear infinite}
+#belt div:hover,#belt div:focus-within{animation-play-state:paused}
+#belt a,#belt div>span{display:flex;align-items:center;gap:12px;margin-inline-end:clamp(40px,8vw,92px);color:#17160f;font-weight:700;font-size:clamp(21px,3.2vw,30px);white-space:nowrap;text-decoration:none;min-height:48px}
+#belt svg{height:clamp(40px,6vw,60px);width:auto;fill:currentColor}
+@keyframes belt{to{transform:translateX(-50%)}}
+.go{display:grid;gap:14px;justify-items:center;padding-inline:20px}
+#cover .hot{max-width:30em;padding-top:14px;border-top:1.5px solid var(--on);font-size:15px}.hot a{display:block;font-size:17px;font-weight:700;text-wrap:balance}
+#start{min-width:200px;min-height:56px;background-color:transparent}
+#cover button:not(.main){--paper:var(--desk)}
+html:not(.js) #start,html:not(.js) #index{display:none}
+
+/* 첫 화면 */
+.home{width:min(980px,100% - 32px);margin-inline:auto;padding-block:clamp(28px,6vw,60px) 24px;display:grid;gap:clamp(28px,5vw,48px)}
+.home h2{font-size:24px;line-height:1.35;margin-bottom:8px}
+#list>h2{font:400 clamp(32px,7.6vw,52px)/1.2 "Song Myung",serif}
+.paper{background:var(--paper);color:var(--ink);padding:clamp(20px,4vw,40px)}
+#index{display:flex;flex-wrap:wrap;gap:6px;margin-block:18px}
+#index button{min-width:44px;min-height:44px;padding:6px 11px;--paper:var(--desk)}
+#companies{padding-block:8px}
+.group{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding-block:16px;border-bottom:1px solid var(--hair);align-items:start}
+.group:last-child{border:0}
+.js .group{animation:in .6s ease both}
+.group h3{font-size:30px;line-height:46px!important;white-space:nowrap}
+.group h3.wide{font-size:16px}
+.group div{display:flex;flex-wrap:wrap;gap:8px}
+.company{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:6px 14px;border:1.5px solid var(--hair);text-decoration:none;font-weight:500;background:linear-gradient(100deg,transparent 45%,var(--ink) 62%) 0 0/280% 100%}
+.company[data-jobs]{border-color:var(--ink);font-weight:700}
+.company small{color:var(--stamp);font-weight:700;transition:color var(--slow)}
+@media(hover:hover){.company:hover{background-position:100% 0;color:var(--paper);border-color:var(--ink)}.company:hover small{color:inherit}}
+details#other{margin-top:16px;background:var(--paper);color:var(--ink)}
+summary{padding:15px 20px;font-weight:700;cursor:pointer;min-height:48px}summary:hover{color:var(--stamp)}
+#ask{padding:0 20px 22px}#ask .note{margin-block:10px 14px}
+#mine h2{font-size:28px}
+#mine ul{list-style:none;padding:0;border-top:2px solid var(--on)}
+#mine li{display:grid;gap:2px 16px;padding-block:14px;border-bottom:1.5px solid var(--on)}
+#mine .note{color:inherit}#mine .news{font-weight:700}
+.find{padding-block:20px;border-top:1px solid var(--hair)}
+.home .find:first-of-type{margin-top:16px}
+.find h3{font-size:20px;line-height:1.45;margin-bottom:8px}.find h3 a{text-decoration:none}
+.find p+p{margin-top:8px}
+.use{border:1.5px solid var(--line);background:var(--cell);padding:12px 14px}.use b{color:var(--stamp)}
+.src a,.src time{margin-inline-end:8px}
+.kicker{font-weight:700;color:var(--stamp);margin-bottom:10px}
+.mini blockquote{padding:16px 0}.mini .who{margin-bottom:4px}
+.cols{display:grid;gap:clamp(20px,4vw,32px)}
+.plain{list-style:none;padding:0}
+.plain li{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;padding-block:12px;border-bottom:1px solid var(--hair)}
+.plain li>span{min-width:0;flex:1}.plain li>a:last-child{flex:none}
+.plain li:last-child{border:0}
+.plain small{display:block}
+.plain span>a{font-weight:500}
+.more{font-size:15px;color:var(--soft);white-space:nowrap}
+.home .src{margin-top:12px}
+
+/* 이력서 */
+.bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:16px;width:min(820px,100%);margin-inline:auto;padding:10px 16px;background:var(--desk)}
+.bar a{font-weight:500;text-decoration:none;padding-block:8px}.bar .home{all:unset;cursor:pointer;font:400 22px "Song Myung",serif;margin-inline-end:auto}
+.bar button{min-height:44px;padding:6px 14px;--paper:var(--desk)}
+body>.paper{width:min(820px,100% - 24px);margin-inline:auto;padding:clamp(22px,5vw,52px) clamp(16px,5vw,52px)}
+.paper h1{font-size:clamp(30px,7vw,46px);margin-bottom:12px}
+.paper h1.top{font-size:clamp(38px,9vw,58px);letter-spacing:.3em;margin-bottom:20px}
+.paper>p{margin-bottom:12px}
+.who{display:grid;grid-template-columns:64px minmax(0,1fr);border:2px solid var(--line)}
+.photo{display:grid;place-content:center;border-inline-end:1px solid var(--line);background:var(--cell);font:min(27px,calc(190px/var(--n)))/1.05 "Song Myung",serif}.photo span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.06em}
+dl div{display:grid;grid-template-columns:4.6em minmax(0,1fr);border-bottom:1px solid var(--line)}
+dl div:last-child{border:0}
+dt{background:var(--cell);padding:10px;font-size:15px;font-weight:500}
+dd{padding:8px 12px}dd.big{font-size:26px;font-weight:700;line-height:1.35}
+.intro{font-size:clamp(21px,4.6vw,27px);font-weight:700;line-height:1.45;margin:26px 0!important}
+.box{border-top:2px solid var(--line);margin-top:36px}
+.box>h2{font-size:22px;line-height:1.4;padding-block:14px 10px}
+.box>h2 small{display:inline-block;font-size:15px}
+.in{padding-block:8px}.in h3{font-size:17px}
+.in ul{padding-inline-start:20px;margin-top:6px}.in li{margin-block:6px}
+.box .in.acts{padding-top:6px}
+.state{display:inline-block;padding:0 9px;color:var(--on-stamp);background:var(--stamp);font-weight:700;font-size:15px}.state.past{background:var(--soft);color:var(--paper)}
+.todo{border:2px solid var(--line);background:var(--cell);padding:4px 18px 8px}
+.todo ol{list-style:none;padding:0;counter-reset:n}
+.todo li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px 10px;align-items:start;padding-block:14px;border-top:1px solid var(--line);counter-increment:n}
+.todo li::before{content:counter(n);grid-row:span 2;width:30px;height:30px;display:grid;place-content:center;border:1.5px solid var(--ink);border-radius:50%;font-weight:700;font-size:16px}
+.todo li.ok::before{content:"✓";background:var(--stamp);border-color:var(--stamp);color:var(--on-stamp)}
+.todo label{display:inline;margin:0}.todo .note{display:block}
+.todo li>:last-child{justify-self:start}
+.todo input{width:auto}
+.steps{list-style:none;padding:0;counter-reset:n}
+.steps li{position:relative;padding:4px 0 20px 48px;counter-increment:n}
+.steps li::before{content:counter(n);position:absolute;inset:2px auto auto 0;width:32px;height:32px;display:grid;place-content:center;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:700}
+.steps li:not(:last-child)::after{content:"";position:absolute;inset:40px auto 4px 15px;width:2px;background:var(--line)}
+.point{padding-block:16px;border-top:1px solid var(--hair)}
+.point h3{font-size:19px;line-height:1.45;margin-bottom:6px}
+.point p+p{margin-top:6px}.point label{font-size:15px}
+.tight{padding-bottom:12px}
+.roles summary{padding:13px 0;display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--hair)}
+.roles summary b{color:var(--stamp)}.roles details[open] summary{border-bottom:1px solid var(--line)}
+.roles ul{max-height:420px;overflow-y:auto;overscroll-behavior:contain;padding-inline:2px}
+[aria-current=true] a{color:var(--stamp)}
+.career+.career{border-top:1px solid var(--hair);margin-top:8px}
+.career h3{font-size:18px;line-height:1.5}.career b{color:var(--stamp);margin-inline:4px}
+.career .note a{margin-inline-start:4px}
+svg text{fill:var(--ink);font:700 24px "IBM Plex Sans KR",sans-serif}svg .d{font-weight:400;font-size:21px;fill:var(--soft)}
+.career svg{display:block;width:100%;max-width:640px;height:auto;margin-top:8px;overflow:visible}
+svg polyline{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+svg circle{fill:var(--paper);stroke:var(--ink);stroke-width:3}svg .now{fill:var(--stamp);stroke:var(--stamp)}
+.skills{list-style:none;padding:0}
+.skills li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding-block:11px}
+.skills b{white-space:nowrap}
+.skills i{grid-column:1/-1;height:8px;background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 0/var(--w) 100%,var(--cell)}
+blockquote{padding-block:14px;border-bottom:1px solid var(--hair)}
+blockquote cite{display:block;font-style:normal;color:var(--soft);font-size:15px;margin-top:4px}
+.next{position:fixed;inset:auto 0 0;z-index:4;display:flex;justify-content:center;align-items:center;gap:18px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--paper);font-weight:700;transform:translateY(110%);transition:transform var(--slow)}
+.next.on{transform:none}.next .main:hover{color:var(--ink);--ink:var(--paper)}
+.resume footer{padding-bottom:110px}
+#toast{position:fixed;inset:auto 16px 84px;z-index:9;margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);padding:12px 18px;background:var(--ink);color:var(--paper);font-weight:700;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity var(--slow),transform var(--slow)}
+#toast.on{opacity:1;transform:none}
+.again{margin-top:20px}.again button{margin-top:12px}
+footer{width:min(820px,100% - 32px);margin-inline:auto;padding-block:32px 48px;font-size:15px}
+footer p{margin-bottom:10px}footer p:last-child a{margin-inline-end:14px}
 
 /* 회사를 누르면 뜨는 직무 창. 뒤 화면은 옅게 흐려진다 */
-dialog{width:min(680px,100% - 24px);max-height:min(82dvh,760px);padding:0;border:0;background:var(--paper);color:var(--ink);box-shadow:0 24px 70px #0006;opacity:0;transform:translateY(18px);transition:opacity var(--slow),transform var(--slow),overlay .55s allow-discrete,display .55s allow-discrete}
+dialog{margin-block:8dvh auto;width:min(680px,100% - 24px);max-height:min(84dvh,780px);padding:0;border:2px solid var(--line);background:var(--paper);color:var(--ink);opacity:0;transform:translateY(18px);transition:opacity var(--slow),transform var(--slow),overlay .5s allow-discrete,display .5s allow-discrete}
 dialog[open]{opacity:1;transform:none;display:flex;flex-direction:column}
-dialog::backdrop{background:#0d174100;backdrop-filter:blur(0);transition:background-color var(--slow),backdrop-filter var(--slow),overlay .55s allow-discrete,display .55s allow-discrete}
-dialog[open]::backdrop{background:#0d174126;backdrop-filter:blur(4px)}
-@starting-style{dialog[open]{opacity:0;transform:translateY(18px)}dialog[open]::backdrop{background:#0d174100;backdrop-filter:blur(0)}}
+dialog::backdrop{background:#17160f00;backdrop-filter:blur(0);transition:background-color var(--slow),backdrop-filter var(--slow),overlay .5s allow-discrete,display .5s allow-discrete}
+dialog[open]::backdrop{background:#17160f2e;backdrop-filter:blur(4px)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px)}dialog[open]::backdrop{background:#17160f00;backdrop-filter:blur(0)}}
 .sheet-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 0}
-.sheet-top h2{margin:0;font-size:32px;line-height:1.2}
-.tabs{display:grid;grid-template-columns:1fr 1fr;padding:14px 18px 0}
-.tabs button+button{border-inline-start:0}
-.sheet-in{padding:14px 18px 20px;overflow-y:auto;animation:in .6s ease both}
-.sheet-in p{margin:0 0 12px}
-.jobs{animation:in .6s ease both;margin-top:14px;border-top:2px solid var(--line)}
-.jobs button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--cell);padding:12px 10px;color:var(--ink);font-weight:500}
-.jobs small{display:block;color:var(--soft);font-size:14px;font-weight:400;transition:color var(--slow)}
-.jobs button:hover,.jobs button:focus-visible{color:var(--paper)}.jobs button:hover small,.jobs button:focus-visible small{color:inherit}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.sheet-top h2{font-size:34px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:14px 18px 0}.tabs button+button{border-inline-start:0}
+.sheet-in{padding:14px 18px 20px;overflow-y:auto;overscroll-behavior:contain;animation:in .5s ease both}
+.sheet-in>p{margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.jobs{animation:in .5s ease both;margin-bottom:14px;border-top:2px solid var(--line)}
+.jobs a{display:block;padding:13px 8px;border-bottom:1px solid var(--hair);text-decoration:none;font-weight:500;background:linear-gradient(100deg,transparent 45%,var(--cell) 62%) 0 0/280% 100%}
+.jobs a:hover{background-position:100% 0;color:inherit}.jobs small{display:block}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
 
-#paper{background:var(--paper);transition:opacity var(--slow);scroll-margin-top:12px}
-#paper.fade{opacity:0}
-#paper>*{animation:in .8s ease both}
-#paper>:nth-child(3){animation-delay:.1s}#paper>:nth-child(4){animation-delay:.2s}#paper>:nth-child(n+5){animation-delay:.3s}
-.state{display:inline-block;padding:1px 10px;margin-inline-end:8px;color:light-dark(#fff,#14182a);background:var(--stamp);font-weight:700;font-size:14px}
-.state.past{background:var(--soft)}
-.steps{list-style:none;margin:0;padding:0;counter-reset:n}
-.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 14px;counter-increment:n;position:relative}
-.steps li::before{content:counter(n);display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--pen);color:var(--paper);font-weight:700}
-.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:31px;top:48px;bottom:-12px;width:2px;background:var(--pen)}
-.steps b{line-height:36px}
-#paper{padding:clamp(16px,4vw,44px)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-.top h2{font-size:clamp(34px,8vw,54px);line-height:1;letter-spacing:.28em;margin:0}
-.who{display:grid;grid-template-columns:112px minmax(0,1fr);border:2px solid var(--line)}
-.photo{text-align:center;display:grid;place-content:center;background:var(--pen);color:var(--paper);font:44px/1 "Song Myung",serif;border-inline-end:1px solid var(--line)}
-dl{margin:0}
-dl div{display:grid;grid-template-columns:5.5em minmax(0,1fr);border-bottom:1px solid var(--line)}
-dl div:last-child{border:0}
-dt{background:var(--cell);padding:8px 10px;font-weight:500;font-size:14px}
-dd{margin:0;padding:8px 12px}
-dd.big{font-size:24px;font-weight:700;line-height:1.3}
-.intro{font-size:clamp(20px,4vw,26px);font-weight:700;line-height:1.4;margin:22px 0;text-wrap:pretty}
-#paper section{border:2px solid var(--line);margin-top:16px}
-#paper section>h3{margin:0;padding:9px 14px;background:var(--cell);border-bottom:1px solid var(--line);font-size:17px}
-#paper section>h3 small{font-weight:400;color:var(--soft);font-size:14px;margin-inline-start:6px}
-.in{padding:14px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
-.row:last-child{border:0}
-.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{grid-column:1/-1;height:8px;background:var(--cell)}
-.bar i{display:block;height:100%;background:var(--pen)}
-.career+.career{border-top:1px solid var(--line)}
-.career svg{display:block;width:100%;height:150px;margin-top:8px;overflow:visible}
-.career p{margin:0}
-svg text{fill:var(--ink);font-size:13px}
-svg polyline{fill:none;stroke:var(--pen);stroke-width:3;stroke-linejoin:round}
-svg line{stroke:var(--cell);stroke-width:2}
-svg circle{fill:var(--stamp)}
-blockquote{margin:0;padding:12px 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
-blockquote cite{display:block;font-style:normal;color:var(--soft);font-size:14px}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.rival{align-items:center}
-.rival button{min-height:44px;padding:4px 12px}
-.point{padding:16px 14px;border-bottom:1px solid var(--line)}
-.point h4{margin:0 0 6px;font-size:19px}
-.point p{margin:0 0 8px}
-.point label{font-size:14px;margin-top:10px}
-.end{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;flex-wrap:wrap}
-ul{margin:0;padding:12px 14px 12px 32px}
-@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.who{grid-template-columns:76px minmax(0,1fr)}dl div{grid-template-columns:4.6em minmax(0,1fr)}.group{grid-template-columns:36px minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}#belt{overflow-x:auto}}
-.group{align-items:start}
-.group h3{white-space:nowrap}
-.group h3.wide{font:700 17px/44px "IBM Plex Sans KR",sans-serif}
-@media(max-width:640px){.photo{font-size:30px}}
+@media(min-width:720px){
+  .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .who{grid-template-columns:132px minmax(0,1fr)}.photo{font-size:min(46px,calc(200px/var(--n)))}dl div{grid-template-columns:7em minmax(0,1fr)}
+  .todo li{grid-template-columns:34px minmax(0,1fr) auto;align-items:center}.todo li::before{grid-row:auto}
+  .group{grid-template-columns:64px minmax(0,1fr)}
+  #mine li{grid-template-columns:minmax(0,1fr) auto}#mine .news{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}html{scroll-behavior:auto}#belt{overflow-x:auto}}
+@media print{.bar,.next,footer,.todo,#jobs{display:none!important}body{background:#fff}}
