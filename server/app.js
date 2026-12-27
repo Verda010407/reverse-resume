@@ -173,7 +173,7 @@ export function createHandler({ client, baseUrl = 'http://localhost:3000', trust
       const [{ briefs, pages }, allJobs] = await Promise.all([library(), jobs.all()]);
       return send(res, homePage({ baseUrl, briefs, allJobs, pages }));
     }
-    if (kind === 'robots.txt') return send(res, `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`, 'text/plain');
+    if (kind === 'robots.txt') return send(res, `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`, 'text/plain');
     if (kind === 'sitemap.xml' || kind === 'feed.xml') {
       const [lib, allJobs] = await Promise.all([library(), jobs.all()]);
       return send(res, (kind === 'feed.xml' ? feed : sitemap)({ baseUrl, ...lib, allJobs }), kind === 'feed.xml' ? 'application/rss+xml' : 'application/xml');
