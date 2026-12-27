@@ -30,7 +30,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 
 /* 표지 */
 #cover{display:grid;gap:clamp(20px,4vh,40px);justify-items:center;text-align:center;padding-block:clamp(28px,6vh,72px);background:var(--desk)}
-.js #cover{position:fixed;inset:0;z-index:5;align-content:center;overflow:hidden auto;-webkit-mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;transition:mask-position 1.5s cubic-bezier(.45,0,.2,1),-webkit-mask-position 1.5s cubic-bezier(.45,0,.2,1),visibility 0s 1.5s}
+.js #cover{position:fixed;inset:0;z-index:5;align-content:safe center;grid-auto-rows:max-content;overflow:hidden auto;-webkit-mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;transition:mask-position 1.5s cubic-bezier(.45,0,.2,1),-webkit-mask-position 1.5s cubic-bezier(.45,0,.2,1),visibility 0s 1.5s}
 .js #cover.gone{-webkit-mask-position:0 100%;mask-position:0 100%;visibility:hidden;pointer-events:none}
 #cover.gone #belt div{animation-play-state:paused}
 .js #cover:not(.gone)~#app{height:100dvh;overflow:hidden}
@@ -51,6 +51,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 #start{min-width:200px;min-height:56px;background-color:transparent}
 #cover button:not(.main){--paper:var(--desk)}
 html:not(.js) #start,html:not(.js) #index{display:none}
+@media(max-height:720px) and (min-width:700px){#cover{gap:16px;padding-block:18px}.say h1{font-size:58px;margin-bottom:8px}#belt{padding-block:8px}#belt svg{height:44px}#start{min-height:48px}.go{gap:8px}#cover .hot{padding-top:8px}}
 
 /* 첫 화면 */
 .home{width:min(980px,100% - 32px);margin-inline:auto;padding-block:clamp(28px,6vw,60px) 24px;display:grid;gap:clamp(28px,5vw,48px)}

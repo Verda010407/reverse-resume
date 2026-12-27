@@ -20,8 +20,11 @@ export function needsBox(job) {
   if (!job) return '';
   const needs = job.needs ?? [];
   const list = (title, items) => (items?.length ? `<div class="in"><h3>${title}</h3><ul>${items.map((x) => `<li>${lines(x)}</li>`).join('')}</ul></div>` : '');
-  const ask = needs.slice(0, 2).map((x, i) => `<div class="point"><h3>${lines(x)}</h3>${memo(`need-${job.id ?? 'pasted'}-${i}`, '이 요건에 맞는 내 경험', '언제, 무엇을 했고, 결과가 어땠는지')}</div>`).join('');
-  const body = list('하는 일', job.duties) + (ask ? `<div class="in tight"><h3>자격요건마다 내 경험 짝짓기</h3></div>${ask}` : '') + list('그 밖의 자격요건', needs.slice(2)) + list('우대사항', job.plus);
+  // 학력처럼 사실만 확인하는 요건은 빼고, 경험으로 답할 요건 두 개를 고른다
+  const pick = needs.map((x, i) => [x, i]).filter(([x]) => !/학사|석사|학위|학력|졸업/.test(x)).slice(0, 2);
+  const picked = new Set(pick.map(([, i]) => i));
+  const ask = pick.map(([x, i]) => `<div class="point"><h3>${lines(x)}</h3>${memo(`need-${job.id ?? 'pasted'}-${i}`, '이 요건에 맞는 내 경험', '언제, 무엇을 했고, 결과가 어땠는지')}</div>`).join('');
+  const body = list('하는 일', job.duties) + (ask ? `<div class="in tight"><h3>자격요건마다 내 경험 짝짓기</h3></div>${ask}` : '') + list('그 밖의 자격요건', needs.filter((_, i) => !picked.has(i))) + list('우대사항', job.plus);
   return body ? box('공고에 답하기', '공고의 앞부분만 옮겼어요', body, ' id="needs"') : '';
 }
 
