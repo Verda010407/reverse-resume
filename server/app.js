@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildBrief } from '../public/lib/brief.js';
 import { GenRankError, editionStart } from './genrank.js';
+import { SAVED } from './saved.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -93,7 +94,9 @@ export function createHandler({ client, baseUrl = 'http://localhost:3000', trust
     if (url.pathname === '/api/brief') {
       const id = url.searchParams.get('id') ?? '';
       if (!/^[\p{L}\p{N}_-]{1,120}$/u.test(id)) return json(res, 400, { code: 'BAD_ID', message: '회사를 다시 골라 주세요.' });
-      const brief = await loadBrief(client, id);
+      const saved = SAVED[id];
+      const brief = await loadBrief(client, id).catch((e) => { if (saved && (e.status === 429 || e.status >= 500)) return saved; throw e; });
+      if (brief === saved || (saved && brief.missing.length)) return json(res, 200, saved);
       return json(res, 200, brief, brief.missing.length ? {} : keep());
     }
     return json(res, 404, { code: 'NOT_FOUND', message: '없는 주소예요.' });

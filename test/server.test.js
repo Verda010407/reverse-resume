@@ -100,3 +100,11 @@ test('하루 한도를 다 쓰면 더 호출하지 않는다', async () => {
   await client.search('하나');
   await assert.rejects(client.search('둘'), { code: 'QUOTA_EXCEEDED' }); assert.equal(n, 1);
 });
+
+test('한도를 다 쓰면 저장해 둔 이력서를 보여주고, 없는 회사는 한도를 알린다', async (t) => {
+  const get = await setup(t, async () => reply(429, { code: 'QUOTA_EXCEEDED' }, { 'Retry-After': '100' }));
+  const res = await get('/api/brief?id=a312e8a9-4880-4b92-a68d-1a26cd068ac4');
+  assert.equal(res.status, 200); assert.equal(res.headers.get('cache-control'), 'no-store');
+  assert.equal((await res.json()).name, '쿠팡');
+  assert.equal((await get('/api/brief?id=other')).status, 429);
+});
