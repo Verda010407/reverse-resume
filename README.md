@@ -54,7 +54,7 @@ npm test
 
 ## 만든 방법과 남의 자료
 
-- 기획 방향과 화면 구성은 만든 사람이 정했고, 코드와 문구 작성, 테스트에는 Claude Code(Anthropic)를 썼습니다.
+- 주제와 화면 흐름, 동작은 만든 사람이 정했습니다. 콘셉트를 구체화하고 코드, 문구, 테스트, 시연 영상을 만드는 데 Claude Code(Anthropic)를 썼습니다.
 - 서비스가 실행될 때는 생성형 AI를 쓰지 않습니다.
 - 글꼴은 Google Fonts의 IBM Plex Sans KR과 Song Myung(SIL Open Font License)입니다.
 
