@@ -6,7 +6,7 @@ import { buildBrief } from '../public/lib/brief.js';
 import { GenRankError, editionStart } from './genrank.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const MESSAGES = {
   RATE_LIMITED: '지금 조회가 몰렸어요. 1분 뒤에 다시 해 주세요.',

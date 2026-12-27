@@ -1,37 +1,105 @@
-:root{color-scheme:light dark;--bg:light-dark(#2443c4,#0d1741);--on:#fff;--paper:light-dark(#fff,#151a2b);--ink:light-dark(#14182a,#eceffa);--soft:light-dark(#555c74,#a9b1ca);--line:light-dark(#14182a,#717b9c);--cell:light-dark(#e9edfb,#222a44);--pen:light-dark(#2443c4,#93a9ff);--stamp:light-dark(#cf2418,#ff7a6b)}
+:root{color-scheme:light dark;--bg:light-dark(#2443c4,#0d1741);--on:#fff;--paper:light-dark(#fff,#151a2b);--ink:light-dark(#14182a,#eceffa);--soft:light-dark(#555c74,#a9b1ca);--line:light-dark(#14182a,#717b9c);--cell:light-dark(#e9edfb,#222a44);--pen:light-dark(#2443c4,#93a9ff);--shade:light-dark(#1a3199,#080f2c);--stamp:light-dark(#cf2418,#ff7a6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
-header,main,footer{width:min(920px,100% - 32px);margin-inline:auto}
-header{color:var(--on);padding-block:clamp(28px,6vw,56px) 24px}
-h1,h2{font-family:"Song Myung","Nanum Myeongjo",serif;font-weight:400;text-wrap:balance}
-h1{font-size:clamp(32px,7vw,52px);line-height:1.12;margin:0 0 12px}
-header p{margin:0;max-width:36em}
-form,#paper{background:var(--paper)}
-form{padding:clamp(16px,3vw,28px)}
-label{display:block;font-weight:700;margin-bottom:6px}
-textarea,input,select{width:100%;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:46px}
-textarea{resize:vertical;display:block}
-.hint{color:var(--soft);font-size:14px;margin:6px 0 16px}
-.pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
-button{font:inherit;font-weight:700;min-height:46px;padding:8px 18px;border:1px solid var(--pen);background:none;color:var(--pen);cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-#go{width:100%;margin-top:16px;background:var(--stamp);border-color:var(--stamp);color:light-dark(#fff,#14182a);font-size:18px}
-:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-#status{color:var(--on);padding-block:16px;min-height:56px}
-#status p{margin:0 0 10px}
-#status button{color:var(--on);border-color:var(--on)}
-#status small{font-weight:400;font-size:14px;display:block}
-a{color:var(--pen);text-underline-offset:3px}
-footer{color:var(--on);padding-block:28px 48px;font-size:14px}
-footer a{color:inherit}footer p{margin:0 0 6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+/* 모든 색과 상태는 서서히 바뀐다 */
+:root{--slow:.55s cubic-bezier(.4,0,.2,1)}
+a,button,summary,input,select,textarea,.company,.bar i{transition:color var(--slow),background-color var(--slow),background-position var(--slow),border-color var(--slow),opacity var(--slow),box-shadow var(--slow),width .9s ease}
+p,li,h1,h2,h3,h4,.s,dd,blockquote,.row span{text-wrap:pretty}
+.s{display:block;text-wrap:balance}
+a,b{overflow-wrap:anywhere}
+.note{color:var(--soft);font-size:14px;margin:0}
 
+#cover{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(28px,6vh,64px);color:var(--on);text-align:center;overflow:hidden;
+  background:linear-gradient(180deg,var(--bg) 30%,var(--shade));
+  -webkit-mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;mask:linear-gradient(to top,transparent 33%,#000 66%) 0 0/100% 300%;
+  transition:mask-position 1.5s cubic-bezier(.45,0,.2,1),-webkit-mask-position 1.5s cubic-bezier(.45,0,.2,1),visibility 0s 1.5s}
+#cover.gone{-webkit-mask-position:0 100%;mask-position:0 100%;visibility:hidden;pointer-events:none}
+#cover.gone #belt div{animation-play-state:paused}
+#cover:not(.gone)~#app{height:100dvh;overflow:hidden}
+.say{padding-inline:20px}
+h1{font-size:clamp(34px,8vw,68px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+.say p{margin:0;font-size:17px;text-wrap:balance}
+#belt{width:100%;background:#fff;padding-block:clamp(20px,4vh,36px);box-shadow:0 14px 0 -4px var(--shade)}
+#belt div{display:flex;width:max-content;animation:belt 48s linear infinite}
+#belt span{display:flex;align-items:center;gap:12px;margin-inline-end:clamp(44px,8vw,96px);color:#14182a;font-weight:700;font-size:clamp(22px,3.4vw,32px);white-space:nowrap}
+#belt svg{height:clamp(44px,7vw,68px);width:auto;fill:currentColor}
+@keyframes belt{to{transform:translateX(-50%)}}
+#start,.main{background:linear-gradient(100deg,var(--stamp) 40%,#ff8a4c 75%) 0 0/250% 100%;border-color:transparent;color:#fff;font-size:18px}
+#start{min-width:200px;min-height:56px;border-color:#fff;background-image:linear-gradient(100deg,#fff 40%,#ffd9cf 60%,#ff8a7a);color:#1a3199}
+#start:hover,#start:focus-visible,.main:hover,.main:focus-visible{background-position:100% 0}
+
+header,main,footer{width:min(920px,100% - 32px);margin-inline:auto}
+header{color:var(--on);padding-block:clamp(28px,6vw,56px) 20px}
+h1,h2{font-family:"Song Myung","Nanum Myeongjo",serif;font-weight:400}
+header h2{font-size:clamp(30px,6.5vw,46px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+header p{margin:0}header .s{text-wrap:pretty}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:1px solid var(--pen);color:var(--pen);cursor:pointer;
+  background:linear-gradient(100deg,transparent 45%,var(--pen) 62%) 0 0/280% 100%}
+button:hover,.jobs button:focus-visible,button[aria-pressed=true],button[aria-selected=true]{background-position:100% 0;color:var(--paper)}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+#index{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+#index button,#status button{--pen:var(--on);--paper:var(--bg)}
+#index button{padding:6px 13px;min-width:44px}
+#companies{background:var(--paper);padding:clamp(14px,3vw,28px)}
+.group{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding-block:14px;border-bottom:1px solid var(--cell);animation:in .6s ease both}
+.group:last-child{border:0}
+.group h3{margin:0;font:28px/44px "Song Myung",serif;color:var(--pen)}
+.group div{display:flex;flex-wrap:wrap;gap:8px}
+.company{font-weight:500;color:var(--ink);border-color:color-mix(in srgb,var(--line) 35%,transparent)}
+.company small{color:var(--stamp);font-weight:700;margin-inline-start:6px;font-size:14px;transition:color var(--slow)}
+.company:hover small{color:inherit}
+details{margin-top:16px;background:var(--paper)}
+summary{padding:14px 18px;font-weight:700;cursor:pointer}
+form{padding:4px 18px 20px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea,input{width:100%;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:46px}
+textarea{resize:vertical;display:block}
+.main{width:100%;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#status{color:var(--on);padding-block:16px;min-height:56px;scroll-margin-top:16px}
+#status p{margin:0 0 10px}
+#status small{font-weight:400;font-size:14px;display:block}
+a{color:var(--pen);text-underline-offset:3px}a:hover{color:var(--stamp)}
+footer{color:var(--on);padding-block:28px 48px;font-size:14px}
+footer a{color:inherit}footer p{margin:0 0 8px}
+
+/* 회사를 누르면 뜨는 직무 창. 뒤 화면은 옅게 흐려진다 */
+dialog{width:min(680px,100% - 24px);max-height:min(82dvh,760px);padding:0;border:0;background:var(--paper);color:var(--ink);box-shadow:0 24px 70px #0006;opacity:0;transform:translateY(18px);transition:opacity var(--slow),transform var(--slow),overlay .55s allow-discrete,display .55s allow-discrete}
+dialog[open]{opacity:1;transform:none;display:flex;flex-direction:column}
+dialog::backdrop{background:#0d174100;backdrop-filter:blur(0);transition:background-color var(--slow),backdrop-filter var(--slow),overlay .55s allow-discrete,display .55s allow-discrete}
+dialog[open]::backdrop{background:#0d174126;backdrop-filter:blur(4px)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px)}dialog[open]::backdrop{background:#0d174100;backdrop-filter:blur(0)}}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 0}
+.sheet-top h2{margin:0;font-size:32px;line-height:1.2}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:14px 18px 0}
+.tabs button+button{border-inline-start:0}
+.sheet-in{padding:14px 18px 20px;overflow-y:auto;animation:in .6s ease both}
+.sheet-in p{margin:0 0 12px}
+.jobs{animation:in .6s ease both;margin-top:14px;border-top:2px solid var(--line)}
+.jobs button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--cell);padding:12px 10px;color:var(--ink);font-weight:500}
+.jobs small{display:block;color:var(--soft);font-size:14px;font-weight:400;transition:color var(--slow)}
+.jobs button:hover,.jobs button:focus-visible{color:var(--paper)}.jobs button:hover small,.jobs button:focus-visible small{color:inherit}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+#paper{background:var(--paper);transition:opacity var(--slow);scroll-margin-top:12px}
+#paper.fade{opacity:0}
+#paper>*{animation:in .8s ease both}
+#paper>:nth-child(3){animation-delay:.1s}#paper>:nth-child(4){animation-delay:.2s}#paper>:nth-child(n+5){animation-delay:.3s}
+.state{display:inline-block;padding:1px 10px;margin-inline-end:8px;color:light-dark(#fff,#14182a);background:var(--stamp);font-weight:700;font-size:14px}
+.state.past{background:var(--soft)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:n}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 14px;counter-increment:n;position:relative}
+.steps li::before{content:counter(n);display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:var(--pen);color:var(--paper);font-weight:700}
+.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:31px;top:48px;bottom:-12px;width:2px;background:var(--pen)}
+.steps b{line-height:36px}
 #paper{padding:clamp(16px,4vw,44px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
 .top h2{font-size:clamp(34px,8vw,54px);line-height:1;letter-spacing:.28em;margin:0}
-.mark{flex:none;color:var(--stamp);border:3px solid;border-radius:50%;width:74px;height:74px;display:grid;place-content:center;text-align:center;font-weight:700;font-size:15px;line-height:1.2;transform:rotate(-9deg)}
 .who{display:grid;grid-template-columns:112px minmax(0,1fr);border:2px solid var(--line)}
 .photo{text-align:center;display:grid;place-content:center;background:var(--pen);color:var(--paper);font:44px/1 "Song Myung",serif;border-inline-end:1px solid var(--line)}
 dl{margin:0}
@@ -41,16 +109,15 @@ dt{background:var(--cell);padding:8px 10px;font-weight:500;font-size:14px}
 dd{margin:0;padding:8px 12px}
 dd.big{font-size:24px;font-weight:700;line-height:1.3}
 .intro{font-size:clamp(20px,4vw,26px);font-weight:700;line-height:1.4;margin:22px 0;text-wrap:pretty}
-section{border:2px solid var(--line);margin-top:16px}
-section>h3{margin:0;padding:9px 14px;background:var(--cell);border-bottom:1px solid var(--line);font-size:17px}
-section>h3 small{font-weight:400;color:var(--soft);font-size:14px;margin-inline-start:6px}
+#paper section{border:2px solid var(--line);margin-top:16px}
+#paper section>h3{margin:0;padding:9px 14px;background:var(--cell);border-bottom:1px solid var(--line);font-size:17px}
+#paper section>h3 small{font-weight:400;color:var(--soft);font-size:14px;margin-inline-start:6px}
 .in{padding:14px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
 .row:last-child{border:0}
 .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{grid-column:1/-1;height:8px;background:var(--cell)}
 .bar i{display:block;height:100%;background:var(--pen)}
-.note{color:var(--soft);font-size:14px;margin:0}
 .career+.career{border-top:1px solid var(--line)}
 .career svg{display:block;width:100%;height:150px;margin-top:8px;overflow:visible}
 .career p{margin:0}
@@ -69,4 +136,9 @@ blockquote cite{display:block;font-style:normal;color:var(--soft);font-size:14px
 .point label{font-size:14px;margin-top:10px}
 .end{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;flex-wrap:wrap}
 ul{margin:0;padding:12px 14px 12px 32px}
-@media(max-width:640px){.cols,.pair{grid-template-columns:minmax(0,1fr)}.who{grid-template-columns:76px minmax(0,1fr)}dl div{grid-template-columns:4.6em minmax(0,1fr)}.mark{width:64px;height:64px;font-size:13px}}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.who{grid-template-columns:76px minmax(0,1fr)}dl div{grid-template-columns:4.6em minmax(0,1fr)}.group{grid-template-columns:36px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}#belt{overflow-x:auto}}
+.group{align-items:start}
+.group h3{white-space:nowrap}
+.group h3.wide{font:700 17px/44px "IBM Plex Sans KR",sans-serif}
+@media(max-width:640px){.photo{font-size:30px}}

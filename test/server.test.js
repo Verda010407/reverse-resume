@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createClient, editionStart } from '../server/genrank.js';
 import { createApp } from '../server/app.js';
-import { sampleRaw } from '../public/lib/sample.js';
+import { sampleRaw } from './fixtures/sample.js';
 
 const reply = (status, body, headers) => new Response(JSON.stringify(body), { status, headers });
 async function setup(t, fetchFn, opts = {}) {

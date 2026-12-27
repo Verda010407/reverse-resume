@@ -70,9 +70,9 @@ function readWords(answers, entity, names) {
   for (const r of answers.responses ?? []) {
     if (r.status !== 'ok' || !r.response_text || !(r.entities ?? []).some((e) => e.id === entity.id)) continue;
     const lines = r.response_text.split(/\n+|(?<=[.!?])\s+/).map(plain)
-      .filter((s) => s.length >= entity.name.length + 12 && s.length <= 220 && calls.some((n) => s.toLowerCase().includes(n)));
-    // 소제목보다 끝맺은 문장을 먼저 쓴다.
-    const line = lines.find((s) => /[다요][.!]?$/.test(s)) ?? lines[0];
+      .filter((s) => s.length >= entity.name.length + 12 && s.length <= 200 && calls.some((n) => s.toLowerCase().includes(n)));
+    // 소제목이나 잘린 조각은 쓰지 않고, 끝맺은 문장만 쓴다.
+    const line = lines.find((s) => /[다요죠][.!]?$/.test(s));
     const model = names.get(r.model_id) ?? r.model_id.split('/').at(-1);
     if (line && !out.some((w) => w.model === model)) out.push({ model, text: line });
   }
@@ -141,6 +141,9 @@ const LENS = {
   data: { strong: '이 장면이 실제 사용으로 이어지는지 확인할 지표', gap: '이 상황의 사용자를 이해할 데이터', skill: '가설을 세우고 숫자로 확인한 경험' },
   design: { strong: '이 장면의 첫 화면에서 보여줄 것', gap: '이 상황의 사용자가 헷갈릴 화면', skill: '사용성을 관찰하고 고친 경험' },
   sales: { strong: '고객에게 먼저 꺼낼 강점', gap: '고객이 경쟁사를 고를 이유', skill: '상대의 필요를 듣고 제안을 바꾼 경험' },
+  logistics: { strong: '이 장면을 현장에서 지키게 해 주는 기준', gap: '이 상황에서 현장이 놓치기 쉬운 부분', skill: '현장의 위험이나 지연을 줄인 경험' },
+  ops: { strong: '이 장면에서 고객이 기대하는 운영 수준', gap: '이 상황의 고객이 불편을 겪는 지점', skill: '반복되는 문제를 찾아 줄인 경험' },
+  corp: { strong: '이 강점을 뒷받침하는 조직과 기준', gap: '이 분야를 키울 때 살펴야 할 비용과 위험', skill: '원칙을 지키며 여러 부서와 조율한 경험' },
   general: { strong: '이 회사가 지켜야 할 강점', gap: '이 회사가 더 잘할 수 있는 부분', skill: '비슷한 문제를 풀어 본 경험' },
 };
 

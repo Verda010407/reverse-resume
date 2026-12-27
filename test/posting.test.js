@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findCompanies, findRole, readPosting } from '../public/lib/posting.js';
-import { samplePosting } from '../public/lib/sample.js';
+import { samplePosting } from './fixtures/sample.js';
 
 test('예시 공고에서 회사, 직무, 요건을 읽는다', () => {
   const r = readPosting(samplePosting);

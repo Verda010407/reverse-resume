@@ -1,6 +1,11 @@
 # 거꾸로 이력서
 
-채용공고를 붙여넣으면 지원할 회사의 이력서를 [GenRank.com](https://www.genrank.com/ko-kr) 데이터로 써 주는 웹 서비스입니다. 면접을 앞둔 지원자가 회사를 빠르게 파악하고 답변 소재를 준비할 때 씁니다.
+지원할 회사를 고르면 채용공고와 [GenRank.com](https://www.genrank.com/ko-kr) 데이터로 그 회사의 이력서를 써 주는 웹 서비스입니다. 면접을 앞둔 지원자가 회사를 빠르게 파악하고 답변 소재를 준비할 때 씁니다.
+
+1. 표지에서 시작하기를 누르면 GenRank에 기록이 있는 회사가 ㄱ-ㅎ 순서로 나옵니다.
+2. 회사를 누르면 직무가 진행 중인 공고와 지난 공고로 나뉘어 나옵니다.
+3. 공고를 누르면 회사의 이력서가 나옵니다. 모집 중이면 지원하는 절차도 함께 보여 줍니다.
+4. 공고를 받아 올 수 없는 회사는 공고 글을 붙여넣어 씁니다.
 
 | 이력서 칸 | 내용 | GenRank API v2 |
 |---|---|---|
@@ -21,12 +26,19 @@ npm start              # http://localhost:3000
 npm test
 ```
 
-키가 없으면 가상 회사 예시만 열립니다.
+키가 없어도 회사 목록과 공고는 보이고, GenRank 기록만 열리지 않습니다.
 
 ## 배포 (Vercel)
 
 1. 이 저장소를 Vercel에서 불러옵니다. 빌드 설정은 바꾸지 않습니다.
 2. Environment Variables에 `GENRANK_API_KEY`를 넣고 배포합니다.
+
+## 채용공고 출처와 수집 방법
+
+- 출처는 회사가 직접 공개하는 [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html)입니다. 인증이 필요 없는 공개 조회 주소만 씁니다. 지금은 쿠팡과 당근(당근페이 포함)의 국내 공고를 받습니다.
+- `node scripts/update-jobs.js`가 `public/data/jobs/`를 갱신합니다. GitHub Actions(`.github/workflows/jobs.yml`)가 매일 06:10 KST에 실행합니다.
+- 목록에서 사라진 공고는 지난 공고로 옮깁니다. 첫 지난 공고(`scripts/closed-seed.json`)는 2026년 10월 말에 열려 있었고 2026-12-27에는 목록에 없던 공고입니다. 그보다 먼저 끝난 공고는 기록이 없습니다.
+- 표지 로고 7개는 [Simple Icons](https://simpleicons.org)(CC0)에서 가져왔고, 거기에 없는 회사는 이름으로 표시합니다. 로고는 각 회사의 상표입니다.
 
 ## 알아둘 점
 

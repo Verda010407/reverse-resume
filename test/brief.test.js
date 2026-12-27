@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildBrief, headline, josa, talkingPoints, trend } from '../public/lib/brief.js';
-import { sampleRaw } from '../public/lib/sample.js';
+import { sampleRaw } from './fixtures/sample.js';
 
 test('조사를 받침에 맞춘다', () => {
   assert.equal(josa('샘플페이', '은', '는'), '샘플페이는');
