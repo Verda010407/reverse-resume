@@ -78,7 +78,7 @@ function drawSheet(message = '') {
   sheet.innerHTML = `${top}
     <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="open" aria-selected="${tab === 'open'}">진행 중 ${jobs.open.length}</button><button type="button" role="tab" data-tab="closed" aria-selected="${tab === 'closed'}">지난 공고 ${jobs.closed.length}</button></div>
     <div class="sheet-in">
-      <p class="note">${lines(tab === 'open' ? `${day(jobs.updated)} 기준이에요. 직무를 누르면 공고가 나와요.` : '2026년 10월 이후에 내려간 것을 확인한 공고예요. 그보다 먼저 끝난 공고는 기록이 없어요.')}</p>
+      <p class="note">${lines(tab === 'open' ? `${day(jobs.updated)} 기준이에요. 직무를 누르면 공고가 나와요.` : list.length ? '내려간 것을 확인한 공고예요. 확인을 시작하기 전에 끝난 공고는 기록이 없어요.' : '아직 내려간 것을 확인한 공고가 없어요. 매일 확인해서 마감된 공고를 여기에 모아요.')}</p>
       <div class="chips">${roles.map((r) => `<button type="button" data-role="${r}" aria-pressed="false">${ROLES[r].label} ${by.get(r).length}</button>`).join('')}</div>
       ${acts}
     </div>`;

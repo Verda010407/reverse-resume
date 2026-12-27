@@ -37,9 +37,9 @@ npm test
 
 ## 채용공고 출처와 수집 방법
 
-- 출처는 회사가 직접 공개하는 [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html)입니다. 인증이 필요 없는 공개 조회 주소만 씁니다. 지금은 쿠팡과 당근(당근페이 포함)의 국내 공고를 받습니다.
+- 출처는 회사가 직접 공개하는 [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html)입니다. 인증이 필요 없는 공개 조회 주소만 씁니다. 지금은 쿠팡, 당근(당근페이 포함), 토스, 토스뱅크의 국내 공고를 받습니다.
 - `node scripts/update-jobs.js`가 `public/data/jobs/`를 갱신합니다. GitHub Actions(`.github/workflows/jobs.yml`)가 매일 06:10 KST에 실행합니다.
-- 목록에서 사라진 공고는 지난 공고로 옮깁니다. 첫 지난 공고(`scripts/closed-seed.json`)는 2026년 10월 말에 열려 있었고 2026-12-27에는 목록에 없던 공고입니다. 그보다 먼저 끝난 공고는 기록이 없습니다.
+- 목록에서 사라진 공고는 지난 공고로 옮깁니다. 첫 지난 공고(`scripts/closed-seed.json`)는 2026년 10월 말에 열려 있었고 2026-12-27에는 목록에 없던 공고입니다. 그보다 먼저 끝난 공고는 기록이 없습니다. 토스와 토스뱅크는 2026-12-27부터 확인하므로 지난 공고가 그 뒤로 쌓입니다.
 - 표지 로고 7개는 [Simple Icons](https://simpleicons.org)(CC0)에서 가져왔고, 거기에 없는 회사는 이름으로 표시합니다. 로고는 각 회사의 상표입니다.
 
 ## 알아둘 점

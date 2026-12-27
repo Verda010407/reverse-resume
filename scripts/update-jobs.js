@@ -3,25 +3,37 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { findRole, findSections } from '../public/lib/posting.js';
-import { findSteps, toText } from './posting-html.js';
+import { findSteps, plain, toText } from './posting-html.js';
 
 const OUT = fileURLToPath(new URL('../public/data/jobs/', import.meta.url));
-const BOARDS = { coupang: ['coupang'], daangn: ['daangn', 'daangnpay'] };
-const KOREA = /korea|seoul|서울|한국/i;
+const BOARDS = {
+  coupang: [{ board: 'coupang' }],
+  daangn: [{ board: 'daangn' }, { board: 'daangnpay' }],
+  // 토스는 계열사 공고가 한 게시판에 함께 올라온다.
+  toss: [{ board: 'tosscareers', only: '토스' }],
+  tossbank: [{ board: 'tosscareers', only: '토스뱅크' }],
+};
+const KOREA = /korea|seoul|busan|서울|부산|한국/i;
 const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 
 const readJson = async (path) => { try { return JSON.parse(await readFile(path, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
-const roleOf = (title, dept = '') => { const r = findRole(title); return r === 'general' ? findRole(dept) : r; };
+// 토스는 직군을 정해진 이름으로 알려준다. 그 밖에는 제목과 부서로 짐작한다.
+const CATEGORY = { 엔지니어링: 'dev', 보안: 'dev', 'AI/데이터': 'data', 프로덕트: 'product', 디자인: 'design', '세일즈/사업개발': 'sales', '마케팅/커뮤니케이션': 'marketing', 고객서비스: 'ops', '재무/법무/리스크': 'corp', 경영지원: 'corp', 금융: 'finance' };
+const roleOf = (title, dept = '', category = null) => { if (CATEGORY[category]) return CATEGORY[category]; const r = findRole(title); return r === 'general' ? findRole(dept) : r; };
+const meta = (job, re) => job.metadata?.find((m) => re.test(m.name))?.value || null;
 const tidy = (title) => title.replace(/\s+/g, ' ').trim();
 
-async function readBoard(board) {
+async function readBoard({ board, only }) {
   const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${board}/jobs?content=true`, { signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`${board}: HTTP ${res.status}`);
   const { jobs } = await res.json();
-  return jobs.filter((j) => KOREA.test(j.location?.name ?? '')).map((j) => {
-    const text = toText(j.content ?? '');
+  return jobs.filter((j) => KOREA.test(j.location?.name ?? '')
+    && (!only || meta(j, /소속 자회사/) === only)
+    && !meta(j, /미노출/)
+    && (meta(j, /공고 클로징 일자/) ?? today) >= today).map((j) => {
+    const text = plain(meta(j, /Job Description/) ?? '') || toText(j.content ?? '');
     const { duties, needs, plus } = findSections(text);
-    return { id: j.id, title: tidy(j.title), role: roleOf(j.title, j.departments?.map((d) => d.name).join(' ')), url: j.absolute_url, posted: j.first_published?.slice(0, 10) ?? null, steps: findSteps(text), duties: duties.slice(0, 4), needs: needs.slice(0, 4), plus: plus.slice(0, 3) };
+    return { id: j.id, title: tidy(j.title), role: roleOf(j.title, j.departments?.map((d) => d.name).join(' '), meta(j, /카테고리 대분류/)), url: j.absolute_url, posted: j.first_published?.slice(0, 10) ?? null, steps: findSteps(text), duties: duties.slice(0, 4), needs: needs.slice(0, 4), plus: plus.slice(0, 3) };
   });
 }
 

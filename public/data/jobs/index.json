@@ -8,6 +8,14 @@
     "daangn": {
       "open": 48,
       "closed": 13
+    },
+    "toss": {
+      "open": 172,
+      "closed": 0
+    },
+    "tossbank": {
+      "open": 93,
+      "closed": 0
     }
   }
 }

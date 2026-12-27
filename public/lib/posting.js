@@ -10,6 +10,7 @@ export const ROLES = {
   logistics: { label: '물류·현장', words: ['물류센터', '물류', '설비', '배송캠프', '캠프', '운송', '차량', '안전관리자', '보건관리자', '안전보건', 'fulfillment', 'logistics'] },
   ops: { label: '운영·고객', words: ['운영', '상담', '고객 서비스', '고객센터', '카탈로그', '품질', 'operations', 'operation', '오퍼레이션', 'cs', 'cx', '검수'] },
   corp: { label: '경영지원', words: ['재무', '회계', '인사', '채용 담당', '리크루팅', 'recruiting', 'recruiter', 'hr', 'hrbp', '법무', '변호사', 'legal', 'counsel', '컴플라이언스', 'compliance', '세무', 'tax', 'finance', 'financial', 'accounting', 'fp&a', '비서', '통번역사', '구매', '총무', 'audit', 'privacy'] },
+  finance: { label: '금융', words: ['여신', '수신', '보험설계', '자산운용', '금융상품'] },
   general: { label: '기타', words: [] },
 };
 
@@ -59,8 +60,8 @@ export function findRole(text) {
 }
 
 const SECTIONS = [
-  ['skip', /복리\s*후생|혜택|전형\s*(절차|방법|안내)|채용\s*절차|근무\s*(조건|지|환경)|접수|회사\s*소개|팀\s*소개|소개해요|소개합니다|기타|유의\s*사항|참고|합류해요|성장을|개인정보|서류\s*반환|Recruitment|Hiring Process|Details|Privacy|About|Equal|Overview/i],
-  ['plus', /우대\s*(사항|조건|요건)|이런\s*경험이?\s*있으면|있으면\s*(더\s*)?좋|이면\s*더\s*좋|Preferred|Nice to have/i],
+  ['skip', /합류\s*여정|이력서는|동료를 위한|확인해\s*주세요|합류하게 될 팀|영입\s*(절차|프로세스)|복리\s*후생|혜택|전형\s*(절차|방법|안내)|채용\s*절차|근무\s*(조건|지|환경)|접수|회사\s*소개|팀\s*소개|소개해요|소개합니다|기타|유의\s*사항|참고|합류해요|성장을|개인정보|서류\s*반환|Recruitment|Hiring Process|Details|Privacy|About|Equal|Overview/i],
+  ['plus', /우대\s*(사항|조건|요건)|이런\s*경험이?\s*있으면|있으면\s*(더\s*)?좋|이면\s*더\s*좋|있다면\s*(더\s*)?좋|Preferred|Nice to have/i],
   ['needs', /자격\s*요건|지원\s*자격|필수\s*(요건|사항)|이런\s*(분을?|분과|경험)|Basic Qualification|Requirements|^Qualifications/i],
   ['duties', /주요\s*업무|담당\s*업무|하는\s*일|일을\s*(해요|합니다)|합류하면|업무\s*내용|미션을|What You.?ll Do|What You Will Do|Responsibilities/i],
 ];
