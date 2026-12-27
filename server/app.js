@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { buildBrief } from '../public/lib/brief.js';
 import { GenRankError, editionStart } from './genrank.js';
 import { COMPANIES } from '../public/lib/companies.js';
-import { companyPath } from '../public/lib/view.js';
+import { VERDICTS, companyPath } from '../public/lib/view.js';
 import { createJobs, isFresh, readRecords } from './data.js';
-import { companyPage, feed, fieldIndex, fieldPage, findPage, homePage, messagePage, questionIndex, questionPage, sitemap } from './pages.js';
+import { companyPage, feed, fieldIndex, fieldPage, findPage, homePage, messagePage, noticePage, questionIndex, questionPage, sitemap } from './pages.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
@@ -196,7 +196,7 @@ export function createHandler({ client, baseUrl = 'http://localhost:3000', trust
       if (!item) return lost('이번 주 기록에 없는 화면이에요', '질문과 분야는 매주 바뀌어요. 첫 화면에서 회사를 골라 주세요.');
       return send(res, kind === 'question' ? questionPage({ baseUrl, q: item, briefs, jobsById }) : fieldPage({ baseUrl, f: item, jobsById }));
     }
-    if (kind === 'company' && key && parts.length <= 4 && (!sub || sub === 'job')) {
+    if (kind === 'company' && key && parts.length <= 4 && (!sub || ['job', 'notice'].includes(sub))) {
       const listed = byName.get(key);
       if (!listed && (!ID.test(key) || limited(req))) return lost('회사를 찾지 못했어요', '첫 화면에서 이름으로 다시 찾아 주세요.');
       const [{ briefs, pages }, list] = await Promise.all([library(), jobs.of(listed)]);
@@ -205,6 +205,11 @@ export function createHandler({ client, baseUrl = 'http://localhost:3000', trust
         if (!(e instanceof GenRankError)) throw e;
         if (!listed) return lost(e.status === 404 ? '이 회사의 기록이 없어요' : '지금은 불러오지 못했어요', messageOf(e), e.status === 404 ? 404 : 503);
         problem = messageOf(e);
+      }
+      if (sub === 'notice') {
+        if (!VERDICTS[id] || !brief) return lost('이 통지서를 찾지 못했어요', problem || '주소가 잘렸을 수 있어요. 첫 화면에서 회사를 골라 직접 심사해 보세요.', problem ? 503 : 404);
+        const marks = (k) => (url.searchParams.get(k) ?? '').split('.');
+        return send(res, noticePage({ baseUrl, company: listed ?? { id: brief.id, name: brief.name }, brief, briefs, jobs: list, verdict: id, ok: marks('ok'), ask: marks('ask') }), 'text/html', 200, done ? hourly() : { 'Cache-Control': 'no-store' });
       }
       let job = null;
       if (sub) {

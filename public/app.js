@@ -1,7 +1,8 @@
 // 화면은 서버가 완성해 보낸다. 여기서는 고르기, 답변 저장, 지원 준비처럼 손이 가는 일만 맡는다.
 import { ROLES, readPosting } from './lib/posting.js';
-import { companyPath, day, esc, jobPath, lines, md, needsBox, roleName } from './lib/view.js';
+import { VERDICTS, companyPath, day, esc, jobPath, lines, md, needsBox, noticeHtml, noticePath, roleName, seal } from './lib/view.js';
 
+const SITE_NAME = '거꾸로 이력서';
 const $ = (id) => document.getElementById(id);
 const all = (sel, from = document) => [...from.querySelectorAll(sel)];
 const store = {
@@ -91,7 +92,7 @@ function mine(apps) {
   apps.sort((a, b) => a.done - b.done || (a.date ?? '9999').localeCompare(b.date ?? '9999'));
   const when = (a) => { if (a.done) return '지원했어요'; if (!a.date) return '지원할 날을 정해 보세요'; const d = daysTo(a.date); return d < 0 ? `${md(a.date)}에 지원하기로 했어요` : d === 0 ? '오늘 지원하는 날이에요' : `${md(a.date)} 지원, ${d}일 남았어요`; };
   $('mine').hidden = false;
-  $('mine').querySelector('ul').innerHTML = apps.map((a, i) => `<li><a href="${esc(a.path)}"><b>${esc(a.name)}</b> ${esc(a.title)}</a><span class="note">${when(a)}. 답변 ${a.filled}/${a.total}</span><span class="news" id="news-${i}"></span></li>`).join('');
+  $('mine').querySelector('ul').innerHTML = apps.map((a, i) => `<li><a href="${esc(a.path)}"><b>${esc(a.name)}</b> ${esc(a.title)}</a><span class="note">${a.verdict ? `${VERDICTS[a.verdict].label} 통지서를 보냈어요. ` : ''}${when(a)}. 답변 ${a.filled}/${a.total}</span><span class="news" id="news-${i}"></span></li>`).join('');
   apps.forEach(async (a, i) => {
     try {
       const n = await call(`/api/watch?c=${encodeURIComponent(a.name)}&since=${a.seen ?? a.added}${a.job ? `&job=${a.job}` : ''}`);
@@ -122,7 +123,7 @@ async function openSheet(name, hasJobs) {
 function drawSheet(message = '') {
   const { name, jobs, tab } = view;
   const top = `<div class="sheet-top"><h2 id="sheet-name">${esc(name)}</h2><button type="button" data-do="close">닫기</button></div>`;
-  const go = `<a class="btn main" href="${companyPath(name)}">${esc(name)} 이력서 보기</a>`;
+  const go = `<a class="btn main" href="${companyPath(name)}">${esc(name)} 이력서 심사하기</a>`;
   if (!jobs) {
     $('sheet').innerHTML = `${top}<div class="sheet-in"><p>${lines(message || '이 회사의 공고는 자동으로 받지 못해요. 공식 채용 페이지에서 본 공고를 붙여넣으면 직무에 맞춰 드려요.')}</p><div class="acts">${go}${message ? '' : '<button type="button" data-do="paste">공고 붙여넣기</button>'}</div></div>`;
     return;
@@ -175,23 +176,74 @@ function resume() {
   }
 
   const key = `${id}:${job}`;
-  const memos = all('[data-memo]');
+  // 도장을 찍기 전의 칸은 아직 펼쳐지지 않았으니 세지 않는다.
+  const every = all('[data-memo]');
+  const open = () => every.filter((m) => !m.closest('.claim:not(.marked)'));
   const memoKey = (m) => `memo:${id}:${m.dataset.memo}`;
-  for (const m of memos) m.value = store.get(memoKey(m), '');
-  const filled = () => memos.filter((m) => m.value.trim()).length;
+  for (const m of every) m.value = store.get(memoKey(m), '');
+  const filled = () => open().filter((m) => m.value.trim()).length;
   const apps = () => store.get('apps', {});
   const keep = (change = {}) => {
     const list = apps();
-    list[key] = { name: company, id, job, title: title || (pasted ? `${roleName(pasted.role)} (붙여넣은 공고)` : '회사 이력서'), path: location.pathname + location.search, added: today(), done: false, date: null, ...list[key], filled: filled(), total: memos.length, seen: today(), ...change };
+    list[key] = { name: company, id, job, title: title || (pasted ? `${roleName(pasted.role)} (붙여넣은 공고)` : '회사 이력서'), path: location.pathname + location.search, added: today(), done: false, date: null, ...list[key], filled: filled(), total: open().length, seen: today(), ...change };
     if (!store.set('apps', list)) toast('이 브라우저에서는 저장할 수 없어요.');
     paint();
   };
-  const question = (m) => m.closest('.point').querySelector('h3').textContent.trim();
-  const drafts = () => `${company}${title ? ` ${title}` : ''}\n\n${memos.map((m) => `[${question(m)}]\n${m.value.trim() || '(아직 쓰지 않음)'}`).join('\n\n')}\n\n참고: ${location.origin}${location.pathname}\n출처: GenRank.com`;
-  const next = () => memos.find((m) => !m.value.trim());
+  const question = (m) => (m.closest('.claim') ? m.labels[0] : m.closest('.point').querySelector('h3')).textContent.trim();
+  const drafts = () => `${company}${title ? ` ${title}` : ''}\n\n${open().map((m) => `[${question(m)}]\n${m.value.trim() || '(아직 쓰지 않음)'}`).join('\n\n')}\n\n참고: ${location.origin}${location.pathname}\n출처: GenRank.com`;
+  const next = () => open().find((m) => !m.value.trim());
+
+  /* 심사: 한 줄씩 도장을 찍고, 다 찍으면 결과를 정한다. 아래 막대 하나로 끝까지 간다. */
+  const claims = all('.claim');
+  const judged = { marks: {}, verdict: null, ...store.get(`judge:${id}`, {}) };
+  for (const k of Object.keys(judged.marks)) if (!claims.some((c) => c.dataset.claim === k)) delete judged.marks[k];
+  const markOf = (c) => judged.marks[c.dataset.claim];
+  const left = () => claims.filter((c) => !markOf(c));
+  let now = left()[0] ?? null;
+  const show = (el, block = 'center') => el.scrollIntoView({ behavior: 'smooth', block });
+  const saveJudge = () => { if (!store.set(`judge:${id}`, judged)) toast('이 브라우저에서는 저장할 수 없어요.'); };
+
+  function drawClaim(c, press = false) {
+    const m = markOf(c), b = c.querySelector('.mark');
+    c.classList.toggle('marked', Boolean(m));
+    b.hidden = !m;
+    if (!m) return;
+    b.innerHTML = seal(m === 'ok' ? '인정' : '질문', press ? 'press' : '');
+    b.setAttribute('aria-label', `${m === 'ok' ? '인정' : '되묻기'} 도장 지우기`);
+    c.querySelector('label').textContent = m === 'ok' ? `지원 동기로 쓰기: ${c.dataset.motive}` : `면접에서 되물을 질문: ${c.dataset.ask}`;
+    c.querySelector('textarea').placeholder = m === 'ok' ? `${$('judge').dataset.skill}과 이어 써 보세요` : '들은 답이나 내 생각을 적어 두세요';
+  }
+  function stampIt(m) {
+    if (!now) return;
+    judged.marks[now.dataset.claim] = m;
+    judged.verdict = null;
+    saveJudge(); drawClaim(now, true); drawLetter(); keep();
+    show(now);
+  }
+  function drawBar(n, total, unwritten) {
+    const bar = $('next'), done = claims.length - left().length;
+    for (const c of claims) c.classList.toggle('on', c === now);
+    let html;
+    if (now && !markOf(now)) html = `<span>${claims.indexOf(now) + 1}/${claims.length}</span><button type="button" data-do="ok">인정</button><button type="button" data-do="ask">되묻기</button>`;
+    else if (left().length) html = `<span>도장 ${done}/${claims.length}</span><button type="button" data-do="on" class="main">다음 줄 읽기</button>`;
+    else if (claims.length && !judged.verdict) html = `<span>결과</span>${Object.entries(VERDICTS).map(([k, v]) => `<button type="button" data-do="verdict" data-verdict="${k}">${v.label}</button>`).join('')}`;
+    else if (judged.verdict === 'fail') html = '<span>통지서를 썼어요</span><a class="btn main" href="/#list">다른 회사 심사하기</a>';
+    else html = `<span>${unwritten ? `답변 ${n}/${total}` : '답변을 다 썼어요'}</span><button type="button" data-do="next" class="main">이어서 쓰기</button>`;
+    if (bar.dataset.html !== html) { bar.dataset.html = html; bar.innerHTML = html; }
+    bar.classList.toggle('writing', Boolean(judged.verdict) || !claims.length);
+  }
+  function drawLetter(press = false) {
+    const el = $('letter');
+    if (!el) return;
+    const v = judged.verdict, by = (m) => claims.filter((c) => markOf(c) === m);
+    el.hidden = $('letter-acts').hidden = !v;
+    el.className = `letter ${v ?? ''}${press ? ' press' : ''}`;
+    if (v) el.innerHTML = noticeHtml({ name: company, verdict: v, oks: by('ok').map((c) => c.dataset.motive), asks: by('ask').map((c) => c.dataset.ask), date: today() });
+    if (!left().length) $('tally').textContent = v === 'fail' ? '다른 회사의 이력서도 읽어 보세요. 마음이 바뀌면 결과를 바꿀 수 있어요.' : v ? '지원 준비로 이어 가세요. 도장을 찍은 줄이 답변의 재료가 돼요.' : `인정 ${by('ok').length}개, 되묻기 ${by('ask').length}개예요. 합격시킬까요?`;
+  }
 
   function paint() {
-    const n = filled(), saved = apps()[key], left = next();
+    const n = filled(), memos = open(), saved = apps()[key], left = next();
     $('count').textContent = memos.length ? `${memos.length}개 가운데 ${n}개를 썼어요.` : '아직 답할 질문이 없어요.';
     const li = all('ol > li', todo);
     li[0].classList.toggle('ok', memos.length > 0 && n === memos.length);
@@ -203,10 +255,23 @@ function resume() {
     const k = document.querySelector('[data-do=keep]');
     k.setAttribute('aria-pressed', String(Boolean(saved)));
     k.textContent = saved ? '담아 뒀어요' : '담아 두기';
-    $('next').querySelector('span').textContent = left ? `답변 ${n}/${memos.length}` : '답변을 다 썼어요';
+    drawBar(n, memos.length, left);
     for (const b of all('[data-do=next]')) b.textContent = !memos.length || !left ? '지원하러 가기' : n ? '이어서 쓰기' : '답변 쓰기';
   }
   const actions = {
+    ok: () => stampIt('ok'),
+    ask: () => stampIt('ask'),
+    on() { now = left()[0] ?? null; paint(); if (now) show(now); },
+    undo(b) { const c = b.closest('.claim'); delete judged.marks[c.dataset.claim]; judged.verdict = null; now = c; saveJudge(); drawClaim(c); drawLetter(); paint(); },
+    verdict(b) { judged.verdict = b.dataset.verdict; now = null; saveJudge(); drawLetter(true); keep({ verdict: judged.verdict }); show($('letter'), 'start'); },
+    again() { judged.verdict = null; saveJudge(); drawLetter(); keep({ verdict: null }); show($('verdict')); },
+    async picture() { try { await saveNotice($('letter'), `${company} ${VERDICTS[judged.verdict].title}.png`); toast('통지서 그림을 저장했어요.'); } catch { toast('그림을 만들지 못했어요. 링크로 보내 주세요.'); } },
+    async share() {
+      const path = noticePath(company, judged.verdict, judged.marks).replace(companyPath(company), location.pathname.split('/').slice(0, 3).join('/'));
+      const link = { title: `${company} ${VERDICTS[judged.verdict].title}`, url: location.origin + path };
+      if (navigator.share) return navigator.share(link).catch(() => {});
+      try { await navigator.clipboard.writeText(link.url); toast('통지서 링크를 복사했어요.'); } catch { window.open(link.url, '_blank', 'noopener'); }
+    },
     next() {
       const m = next();
       if (!m) return window.open(url, '_blank', 'noopener');
@@ -228,12 +293,58 @@ function resume() {
     apply() { keep(); },
     done() { const on = !apps()[key]?.done; keep({ done: on }); toast(on ? '지원한 곳으로 표시했어요.' : '표시를 지웠어요.'); },
   };
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b) actions[b.dataset.do]?.(); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b) actions[b.dataset.do]?.(b); });
   $('when').addEventListener('change', (e) => keep({ date: e.target.value || null }));
-  for (const m of memos) m.addEventListener('input', () => { store.set(memoKey(m), m.value); keep(); });
-  if (apps()[key]) keep(); else paint();
-  $('next').hidden = !memos.length;
+  for (const m of every) m.addEventListener('input', () => { store.set(memoKey(m), m.value); keep(); });
+  // 첫 화면에서 이미 찍고 온 도장
+  const [first, m] = (new URLSearchParams(location.search).get('mark') ?? '').split('.');
+  const from = claims.find((c) => c.dataset.claim === first && ['ok', 'ask'].includes(m));
+  if (from) { history.replaceState(null, '', location.pathname + location.hash); now = from; }
+  for (const c of claims) drawClaim(c);
+  drawLetter();
+  if (from) stampIt(m); else if (apps()[key]) keep(); else paint();
+  $('next').hidden = !every.length;
   new IntersectionObserver(([x]) => $('next').classList.toggle('on', !x.isIntersecting)).observe(todo);
+}
+/** 통지서를 1080x1350 그림으로 그린다. 글자는 화면에 있는 것을 그대로 읽는다. */
+async function saveNotice(letter, name) {
+  await document.fonts.ready;
+  const W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
+  const serif = '"Song Myung",serif', sans = '"IBM Plex Sans KR",sans-serif', L = 130, R = W - 130;
+  await Promise.all([document.fonts.load(`40px ${serif}`, letter.textContent), document.fonts.load(`400 40px ${sans}`, letter.textContent), document.fonts.load(`700 40px ${sans}`, letter.textContent)]);
+  g.fillStyle = '#f6c90e'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; g.fillRect(60, 60, W - 120, H - 120);
+  g.strokeStyle = '#17160f'; g.lineWidth = 3; g.strokeRect(84, 84, W - 168, H - 168);
+  g.fillStyle = '#17160f'; g.textBaseline = 'top';
+  let y = 0;
+  const write = (text, font, height, x = L) => {
+    g.font = font;
+    let line = '';
+    for (const word of text.split(' ')) { const next = line ? `${line} ${word}` : word; if (line && g.measureText(next).width > R - x) { g.fillText(line, x, y); y += height; line = word; } else line = next; }
+    g.fillText(line, x, y); y += height;
+  };
+  const paint = (k) => {
+    y = 150;
+    for (const el of letter.children) {
+      if (el.matches('h2')) { g.textAlign = 'center'; g.font = `72px ${serif}`; g.fillText(el.textContent, W / 2, y); g.textAlign = 'left'; y += 150; }
+      else if (el.matches('.to')) { write(el.textContent, `700 ${36 * k}px ${sans}`, 52 * k); y += 22 * k; }
+      else if (el.matches('h3')) { y += 26 * k; write(el.textContent, `700 ${32 * k}px ${sans}`, 50 * k); }
+      else if (el.matches('ol')) [...el.children].forEach((li, i) => { const at = y; write(li.textContent, `400 ${31 * k}px ${sans}`, 46 * k, L + 46); const end = y; y = at; g.fillText(`${i + 1}.`, L, y); y = end + 6 * k; });
+      else if (el.matches('p:not(.sign)')) write(el.textContent, `400 ${34 * k}px ${sans}`, 52 * k);
+    }
+    return y;
+  };
+  // 글이 길면 종이에 맞을 때까지 글자를 줄인다.
+  let k = 1.24;
+  while (paint(k) > H - 380 && k > .6) { k -= .06; g.fillStyle = '#fff'; g.fillRect(90, 90, W - 180, H - 180); g.fillStyle = '#17160f'; }
+  const v = letter.querySelector('.seal').textContent.trim();
+  g.font = `400 30px ${sans}`; g.fillText(day(today()), L, H - 250); g.fillText('지원자 드림', L, H - 204); g.fillStyle = '#5d5a4b'; g.font = `400 24px ${sans}`; g.fillText(`${SITE_NAME} ${location.host}, 출처: GenRank.com`, L, H - 146);
+  g.save(); g.translate(R - 110, H - 260); g.rotate(-.16); g.strokeStyle = g.fillStyle = '#c9231a'; g.lineWidth = 9;
+  g.beginPath(); g.arc(0, 0, 118, 0, 7); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 103, 0, 7); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${v.length > 2 ? 60 : 82}px ${serif}`; g.fillText(v, 0, 4); g.restore();
+  const blob = await new Promise((ok) => { c.toBlob(ok, 'image/png'); });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 function download(name, text, type) {
   const a = document.createElement('a');

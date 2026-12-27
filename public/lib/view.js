@@ -35,5 +35,26 @@ export const TIPS = [
   [/역량|컬[처쳐]|문화|focus|leadership|임원/i, '협업, 갈등, 실패 경험을 하나씩 상황과 결과로 정리하세요.'],
   [/레퍼런스|평판|reference/i, '함께 일한 사람에게 미리 연락해 동의를 받아 두세요.'],
   [/처우|offer/i, '희망 연봉과 입사할 수 있는 날짜를 정해 두세요.'],
-  [/직무|job fit|면접|인터뷰|interview/i, '아래 면접 소재에 내 답변을 적고, 대표 경험을 깊게 설명할 준비를 하세요.'],
+  [/직무|job fit|면접|인터뷰|interview/i, '도장을 찍은 줄마다 내 답변을 적고, 대표 경험을 깊게 설명할 준비를 하세요.'],
 ];
+
+/* ---------- 회사에 보내는 통지서 ---------- */
+
+export const VERDICTS = {
+  pass: { label: '합격', title: '서류 합격 통지서', body: ['귀사의 이력서를 심사한 결과, 저의 서류 전형에 합격하셨음을 알려 드립니다.', '면접에서 뵙겠습니다.'] },
+  hold: { label: '보류', title: '서류 보류 통지서', body: ['귀사의 이력서를 심사한 결과, 결정을 잠시 미루게 되었음을 알려 드립니다.', '아래 질문의 답을 듣고 다시 정하겠습니다.'] },
+  fail: { label: '불합격', title: '서류 불합격 통지서', body: ['귀사의 이력서를 신중히 검토하였으나, 아쉽게도 이번에는 함께하지 못하게 되었습니다.', '귀한 시간을 내어 지원해 주셔서 감사합니다.'] },
+};
+export const noticePath = (name, verdict, marks = {}) => {
+  const ids = (m) => Object.keys(marks).filter((k) => marks[k] === m).join('.');
+  const q = [['ok', ids('ok')], ['ask', ids('ask')]].filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&');
+  return `${companyPath(name)}/notice/${verdict}${q ? `?${q}` : ''}`;
+};
+/** 도장. 테두리와 글자의 번짐은 화면마다 하나 있는 #ink 필터가 만든다. */
+export const seal = (text, cls = '') => `<span class="seal ${cls}" aria-hidden="true"><span>${text}</span></span>`;
+/** 통지서 한 장. 첫 HTML과 브라우저가 같은 틀을 쓴다. oks, asks: 도장 찍은 줄의 글. */
+export function noticeHtml({ name, verdict, oks, asks, date }) {
+  const v = VERDICTS[verdict];
+  const list = (title, items) => (items.length ? `<h3>${title}</h3><ol>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '');
+  return `<h2>${v.title}</h2><p class="to">${esc(name)} 채용 담당자 귀하</p>${v.body.map((x) => `<p>${x}</p>`).join('')}${list('인정한 점', oks)}${list('답을 듣고 싶은 질문', asks)}<p class="sign">${date ? `${day(date)}<br>` : ''}지원자 드림</p>${seal(v.label, `big ${verdict}`)}`;
+}

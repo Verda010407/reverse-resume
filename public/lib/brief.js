@@ -15,7 +15,6 @@ export function josa(word, withFinal, withoutFinal) {
   return word + (final ? withFinal : withoutFinal);
 }
 
-const short = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
 const sum = (list, f) => list.reduce((n, x) => n + (f(x) ?? 0), 0);
 
 function readQuestions(detail) {
@@ -137,47 +136,17 @@ export function trend(career) {
   return { from, to, moved: from.rank - to.rank };
 }
 
-const LENS = {
-  marketing: { strong: '이 장면을 더 많은 사람에게 알릴 캠페인', gap: '이 질문을 하는 사람에게 닿을 콘텐츠', skill: '메시지를 정하고 반응을 확인한 경험' },
-  product: { strong: '이 장면에서 사용자가 느끼는 가치', gap: '이 상황의 사용자가 막히는 지점', skill: '문제를 정의하고 우선순위를 정한 경험' },
-  dev: { strong: '이 장면을 안정적으로 받쳐 주는 기능', gap: '이 상황에서 필요한 기능이나 속도', skill: '사용자 문제를 기술로 푼 경험' },
-  data: { strong: '이 장면이 실제 사용으로 이어지는지 확인할 지표', gap: '이 상황의 사용자를 이해할 데이터', skill: '가설을 세우고 숫자로 확인한 경험' },
-  design: { strong: '이 장면의 첫 화면에서 보여줄 것', gap: '이 상황의 사용자가 헷갈릴 화면', skill: '사용성을 관찰하고 고친 경험' },
-  sales: { strong: '고객에게 먼저 꺼낼 강점', gap: '고객이 경쟁사를 고를 이유', skill: '상대의 필요를 듣고 제안을 바꾼 경험' },
-  logistics: { strong: '이 장면을 현장에서 지키게 해 주는 기준', gap: '이 상황에서 현장이 놓치기 쉬운 부분', skill: '현장의 위험이나 지연을 줄인 경험' },
-  ops: { strong: '이 장면에서 고객이 기대하는 운영 수준', gap: '이 상황의 고객이 불편을 겪는 지점', skill: '반복되는 문제를 찾아 줄인 경험' },
-  corp: { strong: '이 강점을 뒷받침하는 조직과 기준', gap: '이 분야를 키울 때 살펴야 할 비용과 위험', skill: '원칙을 지키며 여러 부서와 조율한 경험' },
-  finance: { strong: '고객이 이 장면에서 믿고 맡길 이유', gap: '이 상황의 고객에게 필요한 금융 상품', skill: '규정을 지키며 고객 문제를 푼 경험' },
-  general: { strong: '이 회사가 지켜야 할 강점', gap: '이 회사가 더 잘할 수 있는 부분', skill: '비슷한 문제를 풀어 본 경험' },
+/** 답변에 이어 쓰면 좋은 경험. 지원 직무마다 다르다. */
+export const SKILL = {
+  marketing: '메시지를 정하고 반응을 확인한 경험',
+  product: '문제를 정의하고 우선순위를 정한 경험',
+  dev: '사용자 문제를 기술로 푼 경험',
+  data: '가설을 세우고 숫자로 확인한 경험',
+  design: '사용성을 관찰하고 고친 경험',
+  sales: '상대의 필요를 듣고 제안을 바꾼 경험',
+  logistics: '현장의 위험이나 지연을 줄인 경험',
+  ops: '반복되는 문제를 찾아 줄인 경험',
+  corp: '원칙을 지키며 여러 부서와 조율한 경험',
+  finance: '규정을 지키며 고객 문제를 푼 경험',
+  general: '비슷한 문제를 풀어 본 경험',
 };
-
-/** 면접 소재. 각 항목은 데이터에서 나온 사실(fact)이 있을 때만 만든다. */
-export function talkingPoints(b, role = 'general') {
-  const lens = LENS[role] ?? LENS.general;
-  const out = [];
-  const best = b.questions.find((q) => q.mentions > 0);
-  if (best) out.push({
-    id: 'strong', title: '왜 이 회사인가요?', fact: `“${best.text}” 질문의 AI 답변 ${best.trials}개 중 ${best.mentions}개에 이름이 나왔어요.`, url: best.url,
-    say: `${josa(lens.strong, '을', '를')} 한 가지 정하고, ${josa(lens.skill, '과', '와')} 이어 말해 보세요.`,
-  });
-  const rival = b.rivals[0];
-  if (rival) out.push({
-    id: 'rival', title: `${josa(rival.name, '과', '와')} 무엇이 다른가요?`, fact: `${josa(rival.name, '은', '는')} 최근 4주 동안 같은 AI 답변 ${rival.answers}개에 함께 나왔어요.`, url: null,
-    say: `두 서비스를 직접 써 보고, 지원 직무의 눈으로 다른 점 하나를 준비하세요. 함께 나왔다고 해서 꼭 직접 경쟁하는 회사는 아니에요.`,
-  });
-  // 가장 드문 질문은 회사와 상관없는 경우가 많다. 가끔은 떠오르는, 절반에 못 미치는 질문을 고른다.
-  const weak = b.questions.find((q) => best && q.mentions > 1 && q.rate < best.rate / 2);
-  if (weak) out.push({
-    id: 'gap', title: '입사하면 무엇을 해 보고 싶나요?', fact: `“${weak.text}” 질문에서는 답변 ${weak.trials}개 중 ${weak.mentions}개에만 나왔어요.`, url: weak.url,
-    say: `${josa(lens.gap, '을', '를')} 제안으로 준비해 보세요. 회사가 일부러 힘을 덜 준 분야일 수도 있으니 단정하지는 마세요.`,
-  });
-  const moving = b.career.map((c) => ({ c, t: trend(c) })).filter((x) => x.t && x.t.moved !== 0).sort((x, y) => Math.abs(y.t.moved) - Math.abs(x.t.moved))[0];
-  if (moving) {
-    const { c, t } = moving;
-    out.push({
-      id: 'move', title: '면접관에게 되물을 질문', fact: `${c.name} 분야 AI 추천 순위가 ${t.from.rank}위에서 ${t.to.rank}위로 ${t.moved > 0 ? '올랐어요' : '내려갔어요'} (${short(t.from.week)}~${short(t.to.week)}).`, url: c.url,
-      say: `“최근 ${c.name} 분야에서 ${t.moved > 0 ? '더 힘을 준 부분이' : '달라진 경쟁 상황이'} 있었나요?”라고 물어볼 수 있어요. 순위가 바뀐 이유는 이 데이터만으로 알 수 없어요.`,
-    });
-  }
-  return out;
-}

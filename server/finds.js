@@ -24,8 +24,8 @@ export function hiringGap(b, jobs) {
   if (!best || best.score <= 0) return null;
   const { name, hits, known } = best;
   return {
-    kind: 'gap', theme: name,
-title: `${b.name} 공고의 ${Math.round(hits.length / jobs.open.length * 100)}%에 ${josa(name, '이', '가')} 나오는데, AI는 ${name} 질문에 ${josa(b.name, '을', '를')} ${known.length ? '거의 ' : ''}떠올리지 않아요.`,
+    kind: 'gap', theme: name, open: jobs.open.length, hits: hits.length, asked: asked.length, known: known.length,
+    title: `${b.name} 공고의 ${Math.round(hits.length / jobs.open.length * 100)}%에 ${josa(name, '이', '가')} 나오는데, AI는 ${name} 질문에 ${josa(b.name, '을', '를')} ${known.length ? '거의 ' : ''}떠올리지 않아요.`,
     fact: `진행 중인 공고 ${jobs.open.length}개 가운데 ${hits.length}개에 ${josa(name, '이', '가')} 나와요. ${josa(b.name, '이', '가')} 나온 AI 질문 ${asked.length}개 가운데 ${name} 질문은 ${known.length}개예요.`,
     use: `“${josa(name, '을', '를')} 지금 키우는 이유가 무엇인가요?”라고 되물어 보세요. 아직 밖에 덜 알려진 일일 수 있어요.`,
     jobs: hits.slice(0, 2).map((j) => ({ id: j.id, title: j.title })),
@@ -79,7 +79,7 @@ export function overtake(b, byId) {
   if (!best) return null;
   const { mine, other, was, now, since, score } = best;
   return {
-    kind: 'overtake',
+    kind: 'overtake', field: mine.name, other: other.name,
     title: `${josa(b.name, '이', '가')} ${mine.name} 분야에서 ${josa(other.name, '을', '를')} 앞질렀어요.`,
     fact: `${short(was.week)} 주에는 ${b.name} ${was.a}위, ${other.name} ${was.b}위였어요. ${short(since)} 주에 순서가 바뀌었고, 지금은 ${b.name} ${now.a}위, ${other.name} ${now.b}위예요.`,
     use: `“최근 ${mine.name} 분야에서 무엇이 달라졌나요?”라고 물어보세요. 순위가 바뀐 이유는 이 기록만으로 알 수 없어요.`,
@@ -104,13 +104,4 @@ export function topFinds(briefs, jobsById, limit = 6) {
     if (out.length === limit) break;
   }
   return out;
-}
-
-/** 지난주와 견주어 순위가 크게 바뀐 회사. */
-export function weeklyMoves(briefs, limit = 5) {
-  return briefs.flatMap((b) => b.career.filter((c) => !c.key.startsWith('orgs-')).map((c) => {
-    const [before, now] = c.points.slice(-2);
-    if (!now || now.week !== b.week || now.rank > 40) return null;
-    return { company: b.name, category: c.name, url: c.url, from: before.rank, to: now.rank, week: now.week, before: before.week, score: Math.abs(before.rank - now.rank) / Math.sqrt(Math.min(before.rank, now.rank) + 2) };
-  }).filter((m) => m && m.from !== m.to).sort((x, y) => y.score - x.score).slice(0, 1)).sort((x, y) => y.score - x.score).slice(0, limit);
 }

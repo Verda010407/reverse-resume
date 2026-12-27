@@ -145,3 +145,13 @@ test('찾기는 목록에 있는 회사로 바로 보내고, 모든 화면이 �
   const watch = await (await get(`/api/watch?c=${encodeURIComponent('쿠팡')}&since=2026-01-01&job=9`)).json();
   assert.equal(watch.fresh, 2); assert.equal(watch.jobOpen, false); assert.deepEqual([watch.rank.before, watch.rank.now], [2, 1]);
 });
+test('회사의 말과 확인한 사실이 짝으로 있고, 통지서는 도장 찍은 줄만 담는다', async (t) => {
+  const get = await setup(t, null);
+  const html = await (await get(encodeURI('/company/쿠팡'))).text();
+  assert.match(html, /data-claim="strong"/); assert.match(html, /AI가 저를 24번 중 20번 떠올립니다/); assert.match(html, /확인해 보니/);
+  const text = async (p) => { const res = await get(encodeURI(p)); return [res.status, await res.text()]; };
+  const [status, pass] = await text('/company/쿠팡/notice/pass?ok=strong&ask=%22%3E%3Cscript%3E');
+  assert.equal(status, 200); assert.match(pass, /서류 합격 통지서/); assert.match(pass, /인정한 점/); assert.doesNotMatch(pass, /답을 듣고 싶은 질문|<script>"/);
+  assert.match(pass, /공식 문서가 아니에요/); assert.match(pass, /rel="canonical" href="https:\/\/site\.test\/company\/[^/]+"/);
+  assert.equal((await text('/company/쿠팡/notice/maybe'))[0], 404);
+});
