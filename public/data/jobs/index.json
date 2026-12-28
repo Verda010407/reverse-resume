@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "companies": {
     "coupang": {
-      "open": 355,
-      "closed": 75
+      "open": 351,
+      "closed": 84
     },
     "daangn": {
-      "open": 44,
+      "open": 45,
       "closed": 17
     },
     "toss": {
@@ -14,8 +14,8 @@
       "closed": 1
     },
     "tossbank": {
-      "open": 6,
-      "closed": 87
+      "open": 5,
+      "closed": 88
     }
   }
 }
